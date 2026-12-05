@@ -6,11 +6,11 @@ import android.telephony.TelephonyManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.appodeal.ads.sdk.ApdInitializationCallback;
-import com.appodeal.ads.sdk.ApdInitializationError;
-import com.appodeal.ads.sdk.Appodeal;
-import com.appodeal.ads.sdk.InterstitialCallbacks;
-import com.appodeal.ads.sdk.RewardedVideoCallbacks;
+import com.appodeal.ads.ApdInitializationCallback;
+import com.appodeal.ads.ApdInitializationError;
+import com.appodeal.ads.Appodeal;
+import com.appodeal.ads.InterstitialCallbacks;
+import com.appodeal.ads.RewardedVideoCallbacks;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -45,17 +45,6 @@ import java.util.Locale;
  * Routing decision ("provider") is computed in JS (resolveAdProvider) and
  * passed in with every call so the JS dev menu can force a provider/region
  * for QA without touching native code.
- *
- * KNOWN UNVERIFIED RISK: this file was written without a working Android/JDK
- * toolchain available in the preparation sandbox, so it could not be
- * compiled. The single most likely failure point on the first real CI build
- * is the exact Java package of the Appodeal 4.x classes imported above
- * (com.appodeal.ads.sdk.*) - Appodeal's own docs show only the short class
- * names (Appodeal, InterstitialCallbacks, RewardedVideoCallbacks,
- * ApdInitializationCallback, ApdInitializationError) without the fully
- * qualified import. If the build fails with "cannot find symbol" on these
- * imports, check the current Appodeal Android demo app / Javadoc for the
- * right package and fix just these import lines.
  */
 @CapacitorPlugin(name = "MafiaAds")
 public class MafiaAdsPlugin extends Plugin {
