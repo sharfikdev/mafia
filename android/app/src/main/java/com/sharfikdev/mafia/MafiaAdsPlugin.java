@@ -6,8 +6,8 @@ import android.telephony.TelephonyManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.appodeal.ads.ApdInitializationCallback;
-import com.appodeal.ads.ApdInitializationError;
+import com.appodeal.ads.initializing.ApdInitializationCallback;
+import com.appodeal.ads.initializing.ApdInitializationError;
 import com.appodeal.ads.Appodeal;
 import com.appodeal.ads.InterstitialCallbacks;
 import com.appodeal.ads.RewardedVideoCallbacks;
@@ -21,7 +21,7 @@ import com.yandex.mobile.ads.common.AdRequest;
 import com.yandex.mobile.ads.common.AdRequestError;
 import com.yandex.mobile.ads.common.ImpressionData;
 import com.yandex.mobile.ads.common.InitializationListener;
-import com.yandex.mobile.ads.common.MobileAds;
+import com.yandex.mobile.ads.common.YandexAds;
 import com.yandex.mobile.ads.interstitial.InterstitialAd;
 import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener;
 import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener;
@@ -258,7 +258,7 @@ public class MafiaAdsPlugin extends Plugin {
         yandexInitStarted = true;
         yandexInterstitialLoader = new InterstitialAdLoader(activity);
         yandexRewardedLoader = new RewardedAdLoader(activity);
-        MobileAds.initialize(activity, new InitializationListener() {
+        YandexAds.initialize(activity, new InitializationListener() {
             @Override
             public void onInitializationCompleted() {
                 // SDK ready; ads are loaded on-demand in showYandexInterstitial/Rewarded.
@@ -281,7 +281,7 @@ public class MafiaAdsPlugin extends Plugin {
             return;
         }
         AdRequest adRequest = new AdRequest.Builder(adUnitId).build();
-        yandexInterstitialLoader.setAdLoadListener(new InterstitialAdLoadListener() {
+        yandexInterstitialLoader.loadAd(adRequest, new InterstitialAdLoadListener() {
             @Override
             public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
                 yandexInterstitialAd = interstitialAd;
@@ -296,7 +296,6 @@ public class MafiaAdsPlugin extends Plugin {
                 call.resolve(result);
             }
         });
-        yandexInterstitialLoader.loadAd(adRequest);
     }
 
     private void displayYandexInterstitial(Activity activity, final PluginCall call) {
@@ -350,7 +349,7 @@ public class MafiaAdsPlugin extends Plugin {
             return;
         }
         AdRequest adRequest = new AdRequest.Builder(adUnitId).build();
-        yandexRewardedLoader.setAdLoadListener(new RewardedAdLoadListener() {
+        yandexRewardedLoader.loadAd(adRequest, new RewardedAdLoadListener() {
             @Override
             public void onAdLoaded(@NonNull RewardedAd rewardedAd) {
                 yandexRewardedAd = rewardedAd;
@@ -365,7 +364,6 @@ public class MafiaAdsPlugin extends Plugin {
                 call.resolve(result);
             }
         });
-        yandexRewardedLoader.loadAd(adRequest);
     }
 
     private void displayYandexRewarded(Activity activity, final PluginCall call) {
