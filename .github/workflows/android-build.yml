@@ -1,0 +1,127 @@
+name: Android release AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version (major.minor or major.minor.patch), e.g. 1.0.0"
+        required: true
+        type: string
+      test_ads_mode:
+        description: "Ship this build with test/demo ads everywhere (QA only, never for a real Play release)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check project structure
+        run: |
+          set -eu
+          test -f package.json
+          test -f package-lock.json
+          test -f capacitor.config.json
+          test -f www/index.html
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.jar
+          test -f android/app/build.gradle
+          test -f android/app/src/main/AndroidManifest.xml
+          test -f scripts/ci-version.py
+          echo "Project structure OK"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies and sync Capacitor
+        run: |
+          set -eu
+          npm ci
+          npx cap sync android
+          test -f android/app/src/main/assets/public/index.html
+          echo "Capacitor sync OK"
+
+      - name: Validate and compute version
+        env:
+          VERSION_NAME_RAW: ${{ inputs.version_name }}
+        run: python3 scripts/ci-version.py
+
+      - name: Decode upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-key.jks"
+          test -s "$RUNNER_TEMP/upload-key.jks"
+          echo "KEYSTORE_FILE_PATH=$RUNNER_TEMP/upload-key.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release bundle
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TEST_ADS_MODE_INPUT: ${{ inputs.test_ads_mode }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          test -f "$KEYSTORE_FILE_PATH"
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:bundleRelease \
+            -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE" \
+            -PtestAdsMode="$TEST_ADS_MODE_INPUT"
+
+      - name: Check bundle and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bundles=(android/app/build/outputs/bundle/release/*.aab)
+          if [ "${#bundles[@]}" -ne 1 ]; then
+            echo "Expected exactly one release AAB, found ${#bundles[@]}" >&2
+            exit 1
+          fi
+          bundle="${bundles[0]}"
+          jarsigner -verify "$bundle" > "$RUNNER_TEMP/verify-report.txt"
+          grep -q 'jar verified' "$RUNNER_TEMP/verify-report.txt"
+          keytool -J-Duser.language=en -printcert -jarfile "$bundle" > "$RUNNER_TEMP/cert-report.txt"
+          grep -q 'SHA256:' "$RUNNER_TEMP/cert-report.txt"
+          echo "AAB_PATH=$bundle" >> "$GITHUB_ENV"
+          echo "Signature present. Compare its public SHA-256 (see cert-report.txt) with the upload certificate registered in Play Console before publishing."
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-aab-${{ env.VERSION_CODE }}
+          path: ${{ env.AAB_PATH }}
+          if-no-files-found: error
+
+      - name: Upload diagnostics (no secrets)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ env.VERSION_CODE }}
+          path: |
+            ${{ runner.temp }}/verify-report.txt
+            ${{ runner.temp }}/cert-report.txt
+          if-no-files-found: ignore
+
+      - name: Delete temporary upload keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-key.jks"
