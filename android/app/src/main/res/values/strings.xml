@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Мафия Колода Ведущего</string>
+    <string name="title_activity_main">Мафия Колода Ведущего</string>
+    <string name="package_name">com.sharfikdev.mafia</string>
+    <string name="custom_url_scheme">com.sharfikdev.mafia</string>
+</resources>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Превью — Мафия Колода Ведущего</title>
+  <style>
+    html,body{height:100%;margin:0;overflow:hidden;background:#05070c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#eef1f8}
+    body{display:grid;place-items:center;padding:12px;box-sizing:border-box}
+    .stage{position:relative;overflow:hidden;border-radius:30px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}
+    .phone{position:absolute;top:0;left:0;width:360px;height:800px;border:0;transform-origin:0 0;background:#060810}
+    .badge{position:fixed;right:12px;bottom:10px;z-index:2;padding:5px 9px;border-radius:99px;background:rgba(10,14,24,.82);border:1px solid rgba(255,255,255,.08);color:#9ba8bf;font-size:10px;letter-spacing:.04em}
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <iframe class="phone" id="phone" src="/app" title="Мафия Колода Ведущего"></iframe>
+  </div>
+  <div class="badge">9:20 · 1080×2400 @3x</div>
+  <script>
+    var baseWidth = 360;
+    var baseHeight = 800;
+    function fit() {
+      var scale = Math.min((window.innerWidth - 24) / baseWidth, (window.innerHeight - 24) / baseHeight);
+      document.getElementById('phone').style.transform = 'scale(' + scale + ')';
+      document.getElementById('stage').style.width = baseWidth * scale + 'px';
+      document.getElementById('stage').style.height = baseHeight * scale + 'px';
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  </script>
+</body>
+</html>

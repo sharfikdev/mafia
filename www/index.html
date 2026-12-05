@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<meta name="theme-color" content="#0B0D12"/>
+<title data-i18n="meta.pageTitle">Мафия Колода Ведущего</title>
+<style>
+:root{
+  --text:#EEF1F8;
+  --text-dim:#9BA8BF;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.16);
+  --shadow:#030408;
+  --mafia:#FF2A54; --mafia-dark:#6E0D21;
+  --don:#FFB300; --don-dark:#6B4700;
+  --sheriff:#00A3FF; --sheriff-dark:#00426B;
+  --doctor:#00E676; --doctor-dark:#00572C;
+  --civ:#8E9BAE; --civ-dark:#252B36;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:rgba(255,110,142,.42) transparent}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(8,11,20,.28);border-radius:99px}
+::-webkit-scrollbar-thumb{
+  min-height:36px;min-width:36px;border:2px solid transparent;border-radius:99px;
+  background:linear-gradient(90deg,rgba(255,122,150,.9),rgba(255,42,84,.72) 52%,rgba(255,179,0,.82)) padding-box;
+  box-shadow:0 0 12px rgba(255,42,84,.22),0 1px 0 rgba(255,255,255,.14) inset;
+}
+::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(90deg,rgba(255,150,170,1),rgba(255,70,100,.9) 52%,rgba(255,203,80,1)) padding-box;
+  box-shadow:0 0 18px rgba(255,42,84,.34),0 1px 0 rgba(255,255,255,.2) inset;
+}
+::-webkit-scrollbar-thumb:active{filter:brightness(1.08)}
+::-webkit-scrollbar-corner{background:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  position:fixed;inset:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse 140% 60% at 50% -15%,#24365E 0%,transparent 58%),
+    radial-gradient(ellipse 125% 55% at 50% 115%,#331B44 0%,transparent 56%),
+    radial-gradient(circle at 50% 20%,#131A2B 0%,#060810 76%);
+  color:var(--text);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  touch-action:manipulation;
+}
+input{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.orb{position:fixed;width:min(78vw,460px);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:0;filter:blur(12px)}
+.orb-1{top:-22%;left:-24%;background:radial-gradient(closest-side,rgba(255,42,84,.22),rgba(255,42,84,0));animation:orbFloat 19s ease-in-out infinite}
+.orb-2{bottom:-24%;right:-26%;background:radial-gradient(closest-side,rgba(0,163,255,.18),rgba(0,163,255,0));animation:orbFloat 24s ease-in-out infinite reverse}
+.orb-3{top:42%;left:50%;width:min(56vw,330px);background:radial-gradient(closest-side,rgba(255,179,0,.11),rgba(255,179,0,0));animation:orbFloat 27s ease-in-out infinite}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(34px,26px) scale(1.14)}}
+#app{position:relative;height:100dvh;max-width:520px;margin:0 auto;z-index:1}
+.screen{
+  position:absolute;inset:0;
+  height:100dvh;
+  overflow:hidden;
+  display:none;flex-direction:column;
+  padding:calc(62px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));
+  gap:12px;
+}
+.screen.active{display:flex;animation:screenIn .32s ease}
+.top-left-bar{
+  position:absolute;top:calc(8px + env(safe-area-inset-top));left:14px;right:14px;z-index:35;
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+}
+.top-left-bar>*{pointer-events:auto}
+.top-nav{
+  display:none;align-items:center;justify-content:center;gap:6px;
+  min-height:34px;padding:6px 11px;border-radius:99px;
+  background:linear-gradient(135deg,rgba(69,88,132,.88),rgba(17,22,37,.94));
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 12px 28px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.1) inset;
+  color:var(--text);font-size:12.5px;font-weight:800;letter-spacing:.02em;
+  transition:transform .12s ease,filter .12s ease,opacity .2s ease;
+  flex-shrink:0;
+}
+.top-nav.visible{display:flex;animation:navIn .28s cubic-bezier(.2,.8,.3,1) both}
+.top-nav:active{transform:scale(.95);filter:brightness(1.2)}
+.top-nav svg{width:13px;height:13px;flex-shrink:0}
+.top-nav.abort{
+  background:linear-gradient(135deg,rgba(255,92,120,.9),rgba(93,8,25,.95));
+  border-color:rgba(255,255,255,.18);color:#FFF1F3;
+}
+.lang-switch{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:34px;padding:5px 11px 5px 5px;border-radius:99px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(69,88,132,.88),rgba(17,22,37,.94));
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 12px 28px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.1) inset;
+  color:var(--text);font-size:12.5px;font-weight:800;letter-spacing:.04em;
+  transition:transform .12s ease,filter .12s ease;
+}
+.lang-switch:active{transform:scale(.95);filter:brightness(1.2)}
+.flag-icon{
+  display:block;flex-shrink:0;border-radius:4px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.4);
+  background:#0B0D12;
+}
+.flag-icon svg{display:block;width:100%;height:100%}
+.lang-switch .flag-icon{width:22px;height:15px}
+.lang-list{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;
+  max-height:min(62dvh,480px);overflow-y:auto;align-content:start;
+  background:rgba(8,11,20,.55);border-radius:18px;padding:9px;
+}
+.lang-tile{
+  display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:9px 10px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(60,77,118,.6),rgba(17,22,37,.88));
+  border:1px solid rgba(255,255,255,.08);color:var(--text);font-weight:700;font-size:14px;
+  transition:transform .12s ease,filter .12s ease,border-color .15s ease;
+}
+.lang-tile:active{transform:scale(.97)}
+.lang-tile .flag-icon{width:26px;height:18px}
+.lang-tile.active{border-color:rgba(255,110,142,.5);background:linear-gradient(135deg,rgba(255,92,120,.24),rgba(93,8,25,.6))}
+.lang-tile-names{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;min-height:28px;flex:1}
+.lang-tile-native{font-size:12.5px;line-height:1.22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lang-tile-en{font-size:9.5px;line-height:1.22;color:var(--text-dim);font-weight:600;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.modal-overlay{
+  position:fixed;inset:0;z-index:95;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 50% 42%,rgba(36,47,77,.9),rgba(4,5,10,.96));
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-overlay[hidden]{display:none}
+.confirm-card{
+  width:min(100%,340px);padding:24px 20px 20px;border-radius:24px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  animation:confirmIn .34s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes confirmIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.confirm-icon{
+  width:56px;height:56px;border-radius:19px;display:grid;place-items:center;color:#FF6E8E;
+  background:linear-gradient(135deg,rgba(255,92,120,.22),rgba(93,8,25,.5));
+  border:1px solid rgba(255,110,142,.28);
+}
+.confirm-icon svg{width:27px;height:27px}
+.confirm-title{font-size:20px;font-weight:900;letter-spacing:.02em}
+.confirm-text{font-size:13.5px;line-height:1.45;color:var(--text-dim)}
+.confirm-actions{display:grid;grid-template-columns:1fr;gap:9px;width:100%;margin-top:2px}
+.confirm-actions .btn{min-height:47px}
+.result-card{
+  width:min(100%,350px);padding:26px 22px 22px;border-radius:28px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;overflow:hidden;
+  animation:confirmIn .38s cubic-bezier(.2,.8,.3,1) both;
+}
+.result-card::after{
+  content:"";position:absolute;top:0;bottom:0;left:-85%;width:72%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.11) 48%,transparent 64%);
+  transform:translate3d(0,0,0);animation:sheenMove 4.2s linear .6s infinite;
+}
+.result-icon{
+  width:66px;height:66px;border-radius:23px;display:grid;place-items:center;color:#FFD9E0;
+  background:linear-gradient(135deg,rgba(255,92,120,.25),rgba(93,8,25,.55));
+  border:1px solid rgba(255,110,142,.3);box-shadow:0 0 30px rgba(255,42,84,.2);
+}
+.result-icon svg{width:33px;height:33px;filter:drop-shadow(0 0 16px currentColor)}
+.result-chip{
+  padding:5px 12px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(232,236,244,.72);background:rgba(10,14,24,.6);border:1px solid rgba(255,255,255,.08);
+}
+.result-title{font-size:25px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.result-text{font-size:14px;line-height:1.5;color:var(--text-dim)}
+.result-reason{font-size:12px;line-height:1.4;color:rgba(147,160,182,.7)}
+.result-card.mafia .result-icon{color:#FFD9E0;background:linear-gradient(135deg,rgba(255,92,120,.25),rgba(93,8,25,.55));border-color:rgba(255,110,142,.3)}
+.result-card.mafia .result-title{color:#FFD9E0}
+.result-card.city .result-icon{color:#D6F1FF;background:linear-gradient(135deg,rgba(76,196,255,.22),rgba(4,38,66,.58));border-color:rgba(76,196,255,.3);box-shadow:0 0 30px rgba(0,163,255,.2)}
+.result-card.city .result-title{color:#D6F1FF}
+@keyframes navIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stagger{animation:riseIn .55s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.glass{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(45,60,94,.68) 0%,rgba(21,28,48,.82) 48%,rgba(11,15,27,.9) 100%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;
+  box-shadow:0 20px 48px rgba(0,0,0,.52),0 1px 0 rgba(255,255,255,.08) inset,0 -18px 38px rgba(0,163,255,.06) inset;
+}
+.glass::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:36%;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0));
+}
+.btn{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:50px;padding:11px 18px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(69,88,132,.88) 0%,rgba(30,38,64,.94) 52%,rgba(17,22,37,.96) 100%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 12px 28px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.1) inset;
+  font-weight:700;font-size:15px;letter-spacing:.02em;
+  transition:transform .1s ease,filter .1s ease,box-shadow .2s ease;
+}
+.btn:active{transform:scale(.965);filter:brightness(1.25)}
+.btn:disabled{opacity:.46;filter:grayscale(.55) brightness(.6);box-shadow:none;pointer-events:none}
+.btn-primary{
+  background:linear-gradient(135deg,#FF5C78 0%,#EA1A43 36%,#A50F2D 74%,#5D0819 100%);
+  border-color:rgba(255,255,255,.2);
+  color:#FFF1F3;
+  box-shadow:0 16px 38px rgba(255,42,84,.35),0 1px 0 rgba(255,255,255,.24) inset;
+}
+.btn-lg{min-height:56px;font-size:16px}
+.btn-sm{min-height:36px;padding:6px 12px;font-size:12.5px;border-radius:12px}
+.btn-sm svg{width:13px;height:13px;flex-shrink:0}
+.btn-sm span{display:inline-flex;align-items:center}
+.btn-col{display:flex;flex-direction:column;gap:10px}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+.lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby-actions .btn{min-height:44px;padding:9px 12px;font-size:14px;border-radius:14px}
+.btn-ad{
+  background:linear-gradient(135deg,#FFE27A 0%,#FFB300 44%,#C97A00 82%,#7A4700 100%);
+  border-color:rgba(255,255,255,.3);
+  color:#2B1700;
+  box-shadow:0 14px 32px rgba(255,179,0,.32),0 1px 0 rgba(255,255,255,.4) inset;
+  min-height:54px;padding:9px 18px;
+}
+.btn-ad::after{
+  content:"";position:absolute;top:0;bottom:0;left:-85%;width:60%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  animation:sheenMove 3.4s linear .4s infinite;
+}
+.btn-ad:disabled{opacity:1;filter:none;background:linear-gradient(135deg,rgba(69,88,132,.5) 0%,rgba(30,38,64,.6) 52%,rgba(17,22,37,.7) 100%);box-shadow:none;color:var(--text-dim);border-color:rgba(255,255,255,.08)}
+.btn-ad:disabled::after{display:none}
+.ad-btn-icon{width:26px;height:26px;flex-shrink:0;display:grid;place-items:center}
+.ad-btn-icon svg{width:20px;height:20px}
+.ad-btn-copy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.ad-btn-title{font-size:14px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ad-btn-sub{font-size:11px;font-weight:600;opacity:.78;line-height:1.1}
+.ad-card{max-width:320px}
+.ad-modal-icon{color:#FFD873;background:linear-gradient(135deg,rgba(255,224,122,.26),rgba(122,71,0,.5));border-color:rgba(255,211,115,.3)}
+.ad-progress{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.ad-progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#FFE27A,#FFB300);transition:width .12s linear}
+#interstitial-veil{opacity:0;transition:opacity .4s ease}
+#interstitial-veil.show{opacity:1}
+.dev-card{max-width:380px}
+.dev-body{width:100%;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:50dvh;text-align:left;padding-right:2px}
+.dev-section{display:flex;flex-direction:column;gap:7px}
+.dev-section-title{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.dev-row{display:flex;gap:8px}
+.dev-row .btn{flex:1}
+.dev-status{background:rgba(8,11,20,.55);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--text-dim);display:flex;flex-direction:column;gap:3px}
+.dev-status b{color:var(--text);font-weight:700}
+.dev-seg{display:flex;gap:6px}
+.dev-seg .btn{flex:1;min-height:38px;padding:6px 6px;font-size:11.5px}
+.dev-seg .btn.active{background:linear-gradient(135deg,rgba(255,92,120,.28),rgba(93,8,25,.6));border-color:rgba(255,110,142,.5)}
+.dev-input{width:100%;min-height:44px;padding:10px 14px;border-radius:14px;background:rgba(8,11,20,.55);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600}
+.dev-input:focus{outline:none;border-color:rgba(255,110,142,.5)}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 14px;border-radius:99px;
+  font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(135deg,rgba(60,77,118,.72),rgba(18,24,42,.88));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+  white-space:nowrap;
+}
+.badge-count{color:var(--text-dim)}
+.phase-night{
+  background:linear-gradient(135deg,rgba(0,163,255,.72) 0%,rgba(4,44,76,.94) 100%);
+  border-color:rgba(255,255,255,.14);
+  color:#C9EDFF;
+  animation:nightPulse 2.6s ease-in-out infinite;
+}
+@keyframes nightPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,163,255,0)}50%{box-shadow:0 0 20px 3px rgba(0,163,255,.4)}}
+.phase-day{
+  background:linear-gradient(135deg,rgba(255,179,0,.72) 0%,rgba(88,59,0,.94) 100%);
+  border-color:rgba(255,255,255,.14);
+  color:#FFE1A3;
+  animation:dayPulse 2.6s ease-in-out infinite;
+}
+@keyframes dayPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,0)}50%{box-shadow:0 0 20px 3px rgba(255,179,0,.34)}}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.screen-hint{margin:-5px 0 -2px;font-size:10.5px;line-height:1.25;font-weight:500;color:rgba(147,160,182,.5);letter-spacing:.02em}
+.screen-title{
+  font-size:20px;font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(90deg,#FFFFFF 0%,#AEBDDC 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.toast{
+  position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(12px);
+  background:linear-gradient(135deg,rgba(60,77,118,.88),rgba(17,22,37,.94));
+  border:1px solid rgba(255,255,255,.09);border-radius:99px;
+  padding:11px 20px;font-size:13px;font-weight:600;
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+  z-index:60;max-width:calc(100vw - 32px);
+  text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.transition-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,rgba(52,70,114,.92) 0%,rgba(9,12,21,.98) 72%);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+}
+.transition-overlay.show{opacity:1;pointer-events:auto}
+.tr-inner{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:0 36px}
+.tr-icon{width:80px;aspect-ratio:1;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 0 36px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14) inset}
+.tr-icon svg{width:38px;height:38px;display:block;filter:drop-shadow(0 0 18px currentColor)}
+.transition-overlay.show .tr-inner{animation:trPop .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes trPop{from{opacity:0;transform:scale(.85) translateY(12px)}to{opacity:1;transform:none}}
+.tr-title{
+  font-size:25px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  background:linear-gradient(90deg,#FFFFFF 20%,#9FB2D8 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.tr-sub{font-size:13.5px;color:var(--text-dim)}
+.tr-line{width:140px;height:2px;border-radius:2px;position:relative;overflow:hidden;background:rgba(255,255,255,.1)}
+.tr-line::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#E8ECF4,transparent);animation:trSweep 1.5s ease-in-out infinite}
+@keyframes trSweep{to{transform:translateX(100%)}}
+.lobby-center{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.logo-float{animation:float 5.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.logo-card{
+  height:min(52dvh,400px);aspect-ratio:2/3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  text-align:center;padding:24px;position:relative;overflow:hidden;
+  box-shadow:0 0 54px rgba(255,42,84,.3),0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.logo-card::before{
+  content:"";position:absolute;inset:10px;border-radius:14px;
+  background:repeating-linear-gradient(0deg,transparent 0 13px,#242C42 13px 14px);
+  pointer-events:none;
+}
+.logo-card::after{
+  content:"";position:absolute;top:0;bottom:0;left:-85%;width:72%;pointer-events:none;z-index:2;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.1) 50%,transparent 65%);
+  transform:translate3d(0,0,0);animation:sheenMove 4.8s linear infinite;
+}
+@keyframes sheenMove{
+  0%,55%{transform:translate3d(0,0,0)}
+  85%,100%{transform:translate3d(370%,0,0)}
+}
+.logo-emblem{position:relative;z-index:1;color:var(--mafia);width:56px;animation:emblemGlow 3s ease-in-out infinite}
+@keyframes emblemGlow{0%,100%{filter:drop-shadow(0 0 12px rgba(255,42,84,.5))}50%{filter:drop-shadow(0 0 26px rgba(255,42,84,.9))}}
+.logo-emblem svg{width:100%;height:auto;display:block}
+.logo-title{
+  position:relative;z-index:1;
+  font-size:clamp(28px,8.6vw,40px);line-height:1.05;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(135deg,#FF7A96 0%,#FF2A54 48%,#FFB300 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 16px rgba(255,42,84,.4));
+}
+.logo-title-sub{display:block;font-size:.64em;line-height:1.12;letter-spacing:.08em}
+.logo-sub{position:relative;z-index:1;font-size:12px;color:var(--text-dim);letter-spacing:.05em}
+.lobby-meta{text-align:center;font-size:12px;color:var(--text-dim);letter-spacing:.06em;flex-shrink:0}
+.store-link{
+  background:linear-gradient(135deg,rgba(34,197,94,.24),rgba(5,50,30,.92));
+  border-color:rgba(74,222,128,.26);color:#DFF9E8;
+  box-shadow:0 12px 28px rgba(16,185,129,.18),0 1px 0 rgba(255,255,255,.1) inset;
+}
+.input-row{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;flex-shrink:0}
+.input-row input{
+  flex:1;min-width:0;height:46px;padding:0 14px;
+  border-radius:12px;border:1px solid rgba(255,255,255,.08);outline:none;
+  background:rgba(8,11,20,.68);color:var(--text);font-size:16px;
+  caret-color:var(--mafia);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.input-row input:focus{border-color:#485674;box-shadow:0 0 0 3px rgba(72,86,116,.3)}
+.btn-add{
+  width:54px;height:48px;min-height:48px;padding:0;border-radius:14px;flex-shrink:0;
+  display:grid;place-items:center;color:#FF6E8E;
+  background:linear-gradient(135deg,rgba(255,92,120,.26),rgba(93,8,25,.74));
+  border:1px solid rgba(255,110,142,.34);
+}
+.btn-add svg{width:25px;height:25px;filter:drop-shadow(0 0 7px rgba(255,42,84,.7))}
+.players-grid{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+}
+.player-chip{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:16px}
+.seat-num{
+  width:27px;height:27px;border-radius:99px;flex-shrink:0;
+  display:grid;place-items:center;padding:0;
+  font-size:11.5px;font-weight:800;color:var(--text-dim);
+  background:rgba(8,11,20,.72);border:1px solid rgba(255,255,255,.08);
+}
+.p-name{
+  flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-weight:700;font-size:14px;line-height:1.22;overflow-wrap:anywhere;text-overflow:clip;
+}
+.chip-del{
+  width:33px;height:33px;border-radius:99px;flex-shrink:0;
+  display:grid;place-items:center;padding:0;
+  color:#FF91A5;background:rgba(255,42,84,.1);border:1px solid rgba(255,110,142,.25);
+  transition:color .15s ease,transform .15s ease;
+}
+.chip-del svg{width:16px;height:16px}
+.chip-del:active{color:var(--mafia);transform:scale(.9)}
+.deck-grid{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(142px,1fr) minmax(142px,1fr);gap:12px;
+  align-content:start;
+}
+.role-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 16px;text-align:center;min-height:0}
+.role-card::after{
+  content:"";position:absolute;top:-28px;right:-18px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(closest-side,var(--glow,#fff),transparent);
+  opacity:.1;pointer-events:none;
+}
+.role-icon{width:36px}
+.role-icon svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 10px currentColor)}
+.role-icon.big{width:78px}
+.role-name{font-size:14.5px;font-weight:800;letter-spacing:.02em}
+.role-tag{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.count-controls{display:flex;align-items:center;justify-content:center;gap:9px;max-width:100%;margin-inline:auto}
+.cbtn{
+  width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;
+  display:grid;place-items:center;font-weight:800;
+}
+.role-card .cbtn{
+  background:linear-gradient(135deg,rgba(60,77,118,.82),rgba(17,22,37,.94));
+  border-color:rgba(255,255,255,.1);box-shadow:none;
+}
+.cbtn.sm{width:50px;height:50px;min-height:50px;border-radius:15px}
+.cbtn svg{width:18px;height:18px}
+.cbtn.sm svg{width:22px;height:22px}
+.role-card .count-val{font-size:19px;min-width:24px}
+.count-val{display:inline-flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;min-width:26px;font-variant-numeric:tabular-nums}
+.civ-bar{padding:13px 16px;border-radius:16px;text-align:center;font-size:13px;color:var(--text-dim);flex-shrink:0}
+.civ-bar b{color:var(--civ);font-size:15px}
+.deck-warning{
+  display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:16px;flex-shrink:0;
+  font-size:12.5px;line-height:1.35;color:#FFE1A3;
+  background:linear-gradient(135deg,rgba(255,179,0,.22) 0%,rgba(88,59,0,.4) 100%);
+  border:1px solid rgba(255,179,0,.35);
+}
+.deck-warning[hidden]{display:none}
+.deck-warning svg{width:18px;height:18px;flex-shrink:0;color:#FFB300}
+.deal-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.deal-heading{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);font-weight:800}
+.deal-player-name{
+  font-size:clamp(23px,6.6vw,30px);font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(90deg,#FFFFFF 30%,#A9B8DA 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.deal-scene{
+  width:min(76vw,310px,calc((100dvh - 260px) * 2 / 3));
+  aspect-ratio:2/3;perspective:1100px;
+}
+.deal-flip{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .8s cubic-bezier(.3,.7,.2,1);
+}
+.deal-flip.flipped{transform:rotateY(180deg)}
+.deal-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:20px;
+  background:linear-gradient(135deg,rgba(45,60,94,.72) 0%,rgba(21,28,48,.85) 48%,rgba(11,15,27,.92) 100%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 24px 52px rgba(0,0,0,.56),0 1px 0 rgba(255,255,255,.1) inset;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  text-align:center;padding:20px;overflow:hidden;
+}
+.deal-face::before{
+  content:"";position:absolute;inset:10px;border-radius:14px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 13px,#242C42 13px 14px);
+}
+.deal-front{cursor:pointer;touch-action:none}
+.deal-front::after{
+  content:"";position:absolute;top:0;bottom:0;left:-85%;width:72%;pointer-events:none;z-index:2;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.08) 50%,transparent 65%);
+  transform:translate3d(0,0,0);animation:sheenMove 4.2s linear infinite;
+}
+.deal-rear{
+  transform:rotateY(180deg);justify-content:flex-start;gap:10px;
+  padding-top:22px;overflow-y:auto;overscroll-behavior:contain;
+}
+.deal-rear::before{display:none}
+.deal-rear::after{display:none}
+.back-emblem{position:relative;z-index:1;width:42px;color:var(--mafia);animation:emblemGlow 3s ease-in-out infinite}
+.back-emblem svg{width:100%;height:auto;display:block}
+.back-hint{position:relative;z-index:1;font-size:12px;line-height:1.5;color:var(--text-dim);font-weight:600;letter-spacing:.02em}
+.deal-role-name{position:relative;font-size:clamp(23px,6.6vw,30px);font-weight:900;letter-spacing:.02em;text-shadow:0 0 22px currentColor}
+.deal-memo{position:relative;font-size:13.5px;line-height:1.45;color:var(--text-dim);max-width:34ch}
+.mates{
+  position:relative;margin-top:2px;padding:10px 16px;border-radius:14px;
+  background:rgba(8,11,20,.72);border:1px solid rgba(255,255,255,.08);
+  font-size:13px;line-height:1.45;max-width:42ch;
+}
+.mates span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mafia);font-weight:800;margin-bottom:4px}
+.deal-corner{display:flex;justify-content:center;flex-shrink:0}
+.mini-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--text-dim);
+  padding:9px 14px;border-radius:12px;
+  background:#0E1119;border:1px solid #2C3550;
+  transition:color .15s ease;
+}
+.mini-link:active{color:var(--mafia)}
+#screen-console{padding-top:calc(48px + env(safe-area-inset-top));gap:8px}
+.console-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.console-head .badge{padding:5px 10px;font-size:9.5px}
+#roles-toggle{min-height:30px;padding:4px 9px;font-size:11.5px;border-radius:10px}
+.teleprompter{
+  flex:0 1 auto;max-height:min(30dvh,148px);padding:10px 13px;
+  display:flex;flex-direction:column;gap:2px;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;border-radius:16px;
+}
+.teleprompter::after{
+  content:"";position:absolute;top:9px;bottom:9px;left:0;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--phase-accent,#00A3FF),transparent);pointer-events:none;
+}
+.say-label{font-size:8.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--text-dim)}
+.say-text{font-size:14.5px;font-weight:700;line-height:1.26}
+.do-text{font-size:11px;line-height:1.3;color:var(--text-dim);margin-top:1px}
+.swap{animation:trSwap .35s ease}
+@keyframes trSwap{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.timer-panel{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 9px 8px 14px;border-radius:14px;flex-shrink:0;
+}
+.timer-display{
+  width:64px;flex-shrink:0;display:flex;align-items:center;
+  font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;
+}
+.timer-display.warn{color:var(--mafia);text-shadow:0 0 16px rgba(255,42,84,.32)}
+.timer-track{flex:1;height:4px;border-radius:99px;overflow:hidden;background:rgba(8,11,20,.78);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+.timer-fill{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--don),rgba(255,179,0,.65));transition:width .9s linear}
+.timer-fill.warn{background:linear-gradient(90deg,var(--mafia),rgba(255,42,84,.65))}
+.seats{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;
+}
+.seat{
+  position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  min-height:72px;padding:9px 34px 9px 18px;border-radius:16px;
+  transition:box-shadow .25s ease,border-color .25s ease,opacity .25s ease,transform .15s ease;
+}
+.seat::after{
+  content:"";position:absolute;left:5px;top:9px;bottom:9px;width:3px;border-radius:99px;
+  background:rgba(255,255,255,.12);pointer-events:none;
+}
+.seat.role-visible::after{background:var(--role-color);box-shadow:0 0 10px var(--role-color)}
+.seat.night-target{
+  background:var(--night-gradient,#191f2f);
+  border-color:var(--night-border,rgba(255,255,255,.18));
+  box-shadow:inset 0 0 0 1px var(--night-border,rgba(255,255,255,.12)),inset 0 0 24px -4px var(--night-color,#fff),0 14px 30px rgba(0,0,0,.55);
+}
+.seat .s-name{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-weight:800;font-size:13px;line-height:1.22;overflow-wrap:anywhere;text-overflow:clip;
+}
+.seat .role-line{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:10.5px;font-weight:700;line-height:1.25;color:var(--role-color);overflow-wrap:anywhere;text-overflow:clip;
+}
+.seat .s-mark{position:absolute;top:6px;right:9px;font-size:13px}
+.seat.dead{opacity:.35}
+.seat.selectable{cursor:pointer}
+.seat.selectable:active{transform:scale(.97)}
+.seat.selected{box-shadow:inset 0 0 0 2px var(--sel,#fff),inset 0 0 22px -4px var(--sel,#fff),0 14px 30px rgba(0,0,0,.55)}
+.check-banner{
+  flex-shrink:0;border-radius:14px;padding:9px 12px;text-align:center;
+  font-weight:900;font-size:14px;letter-spacing:.02em;
+  animation:bannerIn .4s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+.banner-mafia{
+  background:linear-gradient(135deg,rgba(255,92,120,.88) 0%,rgba(165,15,45,.95) 58%,rgba(70,8,23,.98) 100%);
+  border:1px solid rgba(255,255,255,.17);
+  color:#FFD9E0;box-shadow:0 0 28px rgba(255,42,84,.34);
+}
+.banner-city{
+  background:linear-gradient(135deg,rgba(60,212,145,.85) 0%,rgba(7,100,60,.95) 58%,rgba(2,50,31,.98) 100%);
+  border:1px solid rgba(255,255,255,.16);
+  color:#C8FFE3;box-shadow:0 0 28px rgba(0,230,118,.3);
+}
+.action-ready{animation:btnGlow 2.2s ease-in-out infinite}
+.host-hint{
+  margin-top:-3px;text-align:center;font-size:10.5px;line-height:1.3;font-weight:500;
+  color:rgba(147,160,182,.38);letter-spacing:.02em;flex-shrink:0;
+}
+@keyframes btnGlow{0%,100%{box-shadow:0 10px 26px rgba(255,42,84,.34),inset 0 1px 0 rgba(255,255,255,.2)}50%{box-shadow:0 12px 38px rgba(255,42,84,.55),inset 0 1px 0 rgba(255,255,255,.2)}}
+.court-votes{padding:9px 12px 7px;border-radius:16px;flex-shrink:0}
+.cv-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-dim);margin-bottom:5px}
+.court-tip{margin-top:5px;font-size:11px;line-height:1.28;color:rgba(147,160,182,.38);letter-spacing:.02em}
+.cv-row b{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}
+.cv-track{height:4px;border-radius:99px;background:rgba(8,11,20,.72);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.cv-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--don),var(--mafia));transition:width .25s ease}
+.court-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
+.court-row{display:flex;align-items:center;gap:10px;min-height:68px;padding:12px 14px;border-radius:17px}
+.court-name{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:800;font-size:16px;line-height:1.25;overflow-wrap:anywhere;text-overflow:clip}
+.vote-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-shrink:0}
+.vote-controls .count-val{min-width:46px;height:50px;border-radius:15px;background:rgba(8,11,20,.72);border:1px solid rgba(255,255,255,.08);font-size:19px}
+.final-banner{
+  flex-shrink:0;border-radius:20px;padding:22px;text-align:center;
+  display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset;
+  animation:riseIn .6s cubic-bezier(.2,.7,.3,1) both;
+}
+.final-banner.mafia{background:linear-gradient(135deg,#FF5C78 0%,#E0153D 38%,#820B24 78%,#420614 100%);animation:riseIn .6s both,glowMafia 2.6s ease-in-out .6s infinite}
+.final-banner.city{background:linear-gradient(135deg,#4CC4FF 0%,#0B78C6 38%,#0B3D63 78%,#051C30 100%);animation:riseIn .6s both,glowCity 2.6s ease-in-out .6s infinite}
+.final-banner::after{
+  content:"";position:absolute;top:0;bottom:0;left:-85%;width:72%;pointer-events:none;
+  background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.13) 48%,transparent 64%);
+  transform:translate3d(0,0,0);animation:sheenMove 4.2s linear .8s infinite;
+}
+@keyframes glowMafia{0%,100%{box-shadow:0 0 44px rgba(255,42,84,.32)}50%{box-shadow:0 0 66px rgba(255,42,84,.55)}}
+@keyframes glowCity{0%,100%{box-shadow:0 0 44px rgba(0,163,255,.3)}50%{box-shadow:0 0 66px rgba(0,163,255,.52)}}
+.final-title{font-size:27px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.final-banner.mafia .final-title{color:#FFD9E0}
+.final-banner.city .final-title{color:#D6F1FF}
+.final-sub{font-size:13px;color:rgba(232,236,244,.75)}
+.log-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:15px 17px;border-radius:20px}
+.log-title{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;flex-shrink:0}
+.log-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.log-item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #1C2334;font-size:13.5px;line-height:1.4;color:#C9D2E2}
+.log-icon{flex-shrink:0;font-size:14px}
+.rules-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 18px;border-radius:20px}
+.rules-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.rule-section{margin-bottom:18px}
+.rule-section:last-child{margin-bottom:2px}
+.rule-h{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.rule-dot{width:9px;height:9px;border-radius:99px;flex-shrink:0;box-shadow:0 0 9px currentColor}
+.rule-p{font-size:13.5px;line-height:1.55;color:#C9D2E2}
+.rule-p b{color:var(--text)}
+.rule-p + .rule-p{margin-top:6px}
+@media (max-width:390px){
+  .role-card .cbtn{width:36px;height:36px;min-height:36px;border-radius:12px}
+  .role-card .cbtn svg{width:16px;height:16px}
+  .role-card .count-val{font-size:18px;min-width:22px}
+  .count-controls{gap:8px}
+}
+@media (max-width:350px){
+  .players-grid{grid-template-columns:1fr}
+  .lobby-actions{grid-template-columns:1fr}
+  .deck-grid{grid-template-columns:1fr;grid-template-rows:minmax(118px,auto)}
+}
+@media (max-height:620px){
+  .logo-card{height:min(46dvh,330px);gap:12px;padding:20px}
+  .deal-face{gap:9px;padding:16px}
+  .role-icon.big{width:58px}
+  .deal-role-name{font-size:21px}
+  .deal-memo{font-size:12.5px;line-height:1.35}
+  .mates{padding:8px 12px;font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+#app{opacity:0;transform:translateY(10px) scale(.985);transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1)}
+#app.app-ready{opacity:1;transform:none}
+.boot-veil{position:fixed;inset:0;z-index:9999;background:#05070c;display:flex;align-items:center;justify-content:center;transition:opacity .5s ease;}
+.boot-veil::after{content:"";width:40px;height:40px;border-radius:50%;border:2.4px solid rgba(255,255,255,.14);border-top-color:rgba(255,203,80,.85);animation:bootSpin .8s linear infinite}
+.boot-veil.boot-veil-hide{opacity:0;pointer-events:none}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="boot-veil" id="boot-veil"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div id="app">
+  <div class="top-left-bar">
+    <button id="lang-switch" class="lang-switch" data-action="lang-open" aria-label="Язык">
+      <span class="flag-icon" id="lang-switch-flag"></span><span id="lang-switch-code">RU</span>
+    </button>
+    <button id="global-nav" class="top-nav" data-action="global-nav" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5M8 12h12"/></svg>
+      <span id="global-nav-label" data-i18n="nav.back">Назад</span>
+    </button>
+  </div>
+
+  <section id="screen-lobby" class="screen active">
+    <div class="lobby-center">
+      <div class="logo-float">
+        <div class="logo-card glass">
+          <div class="logo-emblem" id="logo-emblem" data-action="logo-tap"></div>
+          <h1 class="logo-title"><span data-i18n="lobby.titleMain">Мафия</span><span class="logo-title-sub"><span data-i18n="lobby.titleSubLine1">Колода</span><br><span data-i18n="lobby.titleSubLine2">Ведущего</span></span></h1>
+          <p class="logo-sub" data-i18n="lobby.subtitle">Цифровая колода + живой ведущий</p>
+        </div>
+      </div>
+    </div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" data-action="goto-players" data-i18n="lobby.newGame">Новая партия</button>
+      <button class="btn btn-ad" id="ad-btn" data-action="watch-ad" aria-label="" data-i18n-aria-label="lobby.adAria">
+        <span class="ad-btn-icon" id="ad-btn-icon"></span>
+        <span class="ad-btn-copy">
+          <span class="ad-btn-title" id="ad-btn-title" data-i18n="lobby.adTitle">Отключить рекламу на 24 часа</span>
+          <span class="ad-btn-sub" id="ad-btn-sub" data-i18n="lobby.adSub">Всего за 1 видео</span>
+        </span>
+      </button>
+      <div class="lobby-actions">
+        <button class="btn" data-action="goto-rules" data-i18n="lobby.rules">Правила игры</button>
+        <a class="btn store-link" href="https://play.google.com/store/apps/details?id=com.sharfikdev.mafia" target="_blank" rel="noopener noreferrer" data-i18n="lobby.rate">Оценить ★</a>
+      </div>
+      <div class="lobby-meta stagger" style="--i:2" data-i18n="lobby.playersRange">4–12 игроков</div>
+    </footer>
+  </section>
+
+  <section id="screen-players" class="screen">
+    <header class="screen-head">
+      <h2 class="screen-title" data-i18n="players.title">Игроки за столом</h2>
+      <span class="badge badge-count" id="players-count">0 / 12</span>
+    </header>
+    <div class="screen-hint" data-i18n="players.hint">Рекомендуется 6 или больше игроков</div>
+    <div class="input-row glass">
+      <input id="player-input" type="text" maxlength="12" placeholder="Имя игрока" data-i18n-placeholder="players.placeholder" autocomplete="off" enterkeyhint="done"/>
+      <button class="btn btn-add" data-action="add-player" aria-label="Добавить игрока" data-i18n-aria-label="players.addAria" id="add-btn"></button>
+    </div>
+    <div class="players-grid" id="players-grid"></div>
+    <footer class="btn-row">
+      <button class="btn" data-action="back-lobby" data-i18n="players.back">Назад</button>
+      <button class="btn btn-primary" data-action="goto-deck" id="to-deck-btn" disabled data-i18n="players.chooseRoles">Выбор ролей</button>
+    </footer>
+  </section>
+
+  <section id="screen-deck" class="screen">
+    <header class="screen-head">
+      <h2 class="screen-title" data-i18n="deck.title">Конструктор колоды</h2>
+      <span class="badge badge-count" id="deck-count"></span>
+    </header>
+    <div class="deck-grid" id="deck-grid"></div>
+    <div class="deck-warning glass" id="deck-warning" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5v6M12 17.2h.01"/><path d="M10.3 3.7 2.6 17.2a2.2 2.2 0 0 0 1.9 3.3h15a2.2 2.2 0 0 0 1.9-3.3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg>
+      <span id="deck-warning-text"></span>
+    </div>
+    <div class="civ-bar glass" id="civ-bar"></div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" data-action="start-deal" data-i18n="deck.dealRoles">Раздать роли</button>
+    </footer>
+  </section>
+
+  <section id="screen-deal" class="screen">
+    <header class="screen-head">
+      <h2 class="screen-title" data-i18n="deal.title">Раздача ролей</h2>
+      <span class="badge badge-count" id="deal-progress"></span>
+    </header>
+    <div class="deal-stage" id="deal-stage"></div>
+  </section>
+
+  <section id="screen-console" class="screen">
+    <header class="console-head">
+      <span class="badge phase-night" id="phase-badge">Ночь 1</span>
+      <button class="btn btn-sm" id="roles-toggle" data-action="toggle-roles"></button>
+    </header>
+    <div class="teleprompter glass">
+      <div class="say-label" data-i18n="console.sayLabel">Скажите вслух</div>
+      <div class="say-text" id="say-text"></div>
+      <div class="do-text" id="do-text"></div>
+    </div>
+    <div class="timer-panel glass" id="timer-panel" hidden>
+      <span class="timer-display" id="timer-display">02:00</span>
+      <div class="timer-track"><span class="timer-fill" id="timer-fill"></span></div>
+      <button class="btn btn-sm" id="timer-btn" data-action="timer-toggle"></button>
+    </div>
+    <div class="seats" id="seats"></div>
+    <div id="check-banner" class="check-banner" hidden></div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" id="action-btn" data-action="primary-action"></button>
+      <div class="host-hint" data-i18n="console.hostHint">Если кто-то забыл роль — напомните на ухо или раздайте колоду заново</div>
+    </footer>
+  </section>
+
+  <section id="screen-court" class="screen">
+    <header class="screen-head">
+      <h2 class="screen-title" data-i18n="court.title">Голосование</h2>
+      <span class="badge badge-count" id="court-count"></span>
+    </header>
+    <div class="court-votes glass" id="court-total" aria-live="polite"></div>
+    <div class="court-list" id="court-list"></div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" id="resolve-btn" data-action="resolve-court" disabled data-i18n="court.resolve">Подвести итог дня</button>
+    </footer>
+  </section>
+
+  <section id="screen-final" class="screen">
+    <div class="final-banner" id="final-banner"></div>
+    <div class="log-card glass">
+      <div class="log-title" data-i18n="final.chronicleTitle">Хроника партии</div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" data-action="rematch" data-i18n="final.rematch">Играть тем же составом</button>
+      <button class="btn" data-action="go-lobby" data-i18n="final.toLobby">В лобби</button>
+    </footer>
+  </section>
+
+  <section id="screen-rules" class="screen">
+    <header class="screen-head">
+      <h2 class="screen-title" data-i18n="rules.title">Правила игры</h2>
+      <span class="badge badge-count" data-i18n="rules.badge">Классическая мафия</span>
+    </header>
+    <div class="rules-card glass">
+      <div class="rules-body">
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--mafia)"><span class="rule-dot" style="background:var(--mafia);color:var(--mafia)"></span><span data-i18n="rules.sectionGoal">Цель игры</span></div>
+          <p class="rule-p" data-i18n-html="rules.goal">Город против мафии. <b>Мирные жители</b> и спецроли днём вычисляют преступников и голосуют, <b>мафия</b> ночью устраняет горожан, а днём врёт и маскируется. Играется до полной победы одной из сторон.</p>
+        </div>
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--sheriff)"><span class="rule-dot" style="background:var(--sheriff);color:var(--sheriff)"></span><span data-i18n="rules.sectionRoles">Роли</span></div>
+          <p class="rule-p" data-i18n-html="rules.roleMafia"><b style="color:var(--mafia)">Мафия</b> — ночью вместе с сообщниками выбирает жертву, днём притворяется мирным. Приложение автоматически подбирает рекомендованный баланс. Ночью можно выбрать любого живого игрока, включая мафию.</p>
+          <p class="rule-p" data-i18n-html="rules.roleDon"><b style="color:var(--don)">Дон мафии</b> — глава синдиката, та же команда, что и обычная Мафия. В колоду по умолчанию не входит и настраивается в конструкторе независимо от числа Мафии; при проверке баланса сил считается наравне с Мафией.</p>
+          <p class="rule-p" data-i18n-html="rules.roleSheriff"><b style="color:var(--sheriff)">Комиссар</b> — ночью проверяет одного игрока и узнаёт, мафия он или мирный. Проверять самого себя нельзя.</p>
+          <p class="rule-p" data-i18n-html="rules.roleDoctor"><b style="color:var(--doctor)">Доктор</b> — ночью спасает одного игрока от смерти. Одну и ту же цель нельзя лечить две ночи подряд — в пульте она помечается замком. Лечить самого себя можно только одну ночь за партию.</p>
+          <p class="rule-p" data-i18n-html="rules.roleCivilian"><b style="color:var(--civ)">Мирный житель</b> — днём анализирует речи и голосует против подозранных.</p>
+        </div>
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--sheriff)"><span class="rule-dot" style="background:var(--sheriff);color:var(--sheriff)"></span><span data-i18n="rules.sectionNight">Ночь</span></div>
+          <p class="rule-p" data-i18n-html="rules.nightMafia">Ведущий объявляет: «Город засыпает». <b>Мафия</b> просыпается и выбирает жертву — ведущий отмечает её в пульте.</p>
+          <p class="rule-p" data-i18n-html="rules.nightSheriff"><b>Комиссар</b> проверяет игрока — приложение показывает баннер: 👍 «чист» или 👎 «мафия». Результат комиссар хранит в секрете.</p>
+          <p class="rule-p" data-i18n-html="rules.nightDoctor"><b>Доктор</b> выбирает, кого спасать этой ночью.</p>
+          <p class="rule-p" data-i18n-html="rules.nightMorning">«Наступило утро»: если доктор лечил именно жертву мафии — все живы, а имя спасённого не объявляется, чтобы не выдавать информацию. Иначе жертва выбывает и публично показывает свою роль.</p>
+        </div>
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--don)"><span class="rule-dot" style="background:var(--don);color:var(--don)"></span><span data-i18n="rules.sectionDay">День и суд</span></div>
+          <p class="rule-p" data-i18n-html="rules.dayDiscussion">Обсуждение — <b>2 минуты</b> (таймер в пульте). Затем ведущий открывает голосование.</p>
+          <p class="rule-p" data-i18n-html="rules.dayVoting">Голосование: ведущий опрашивает каждого игрока и ставит «+» за поднятую руку против кандидата; ошибся — забирает голос «−». Сумма всех голосов не больше числа живых.</p>
+          <p class="rule-p" data-i18n-html="rules.dayElimination">Игрок с максимальным числом голосов выбывает и показывает роль.</p>
+          <p class="rule-p" data-i18n-html="rules.dayTie">При ничьей — <b>второй круг</b>: голосовать можно только за кандидатов с максимальным числом голосов. Если и второй круг не выявил лидера — никто не выбывает, и город уходит спать.</p>
+        </div>
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--mafia)"><span class="rule-dot" style="background:var(--mafia);color:var(--mafia)"></span><span data-i18n="rules.sectionWin">Победа</span></div>
+          <p class="rule-p" data-i18n-html="rules.winCity"><b style="color:var(--sheriff)">Мирные побеждают</b>, когда устранена вся мафия.</p>
+          <p class="rule-p" data-i18n-html="rules.winMafia"><b style="color:var(--mafia)">Мафия побеждает</b>, когда её осталось не меньше, чем красных игроков.</p>
+          <p class="rule-p" data-i18n-html="rules.winEdgeCase">Если остался <b>1 чёрный против 1 красного</b>, игра завершается сразу: победа мафии, без ночи и голосования.</p>
+          <p class="rule-p" data-i18n-html="rules.deckConstraint">В ручном конструкторе нельзя создать колоду, при которой чёрных изначально не меньше, чем красных.</p>
+        </div>
+        <div class="rule-section">
+          <div class="rule-h" style="color:var(--doctor)"><span class="rule-dot" style="background:var(--doctor);color:var(--doctor)"></span><span data-i18n="rules.sectionDeal">Как проходит раздача</span></div>
+          <p class="rule-p" data-i18n-html="rules.dealProcess">Телефон передаётся по кругу один раз: игрок <b>зажимает карту</b>, видит роль и отпускает — карта закрывается, ход переходит следующему.</p>
+          <p class="rule-p" data-i18n-html="rules.dealMafiaKnows">Мафия сразу видит своих сообщников. Мёртвые спецроли ночью пропускаются автоматически.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="btn-col">
+      <button class="btn btn-primary btn-lg" data-action="back-lobby" data-i18n="rules.back">В лобби</button>
+    </footer>
+  </section>
+
+</div>
+<div id="transition" class="transition-overlay">
+  <div class="tr-inner">
+    <div class="tr-icon" id="tr-icon"></div>
+    <div class="tr-title" id="tr-title"></div>
+    <div class="tr-line" id="tr-line"></div>
+    <div class="tr-sub" id="tr-sub"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="result-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+  <div class="result-card glass" id="result-card">
+    <div class="result-icon" id="result-icon"></div>
+    <div class="result-chip" data-i18n="modalResult.chip">Игра завершена</div>
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-text" id="result-text"></p>
+    <p class="result-reason" id="result-reason"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-primary btn-lg" data-action="show-chronicle" data-i18n="modalResult.continueBtn">Перейти к хронике</button>
+    </div>
+  </div>
+</div>
+<div id="abort-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="abort-title">
+  <div class="confirm-card glass">
+    <div class="confirm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5v6M12 17.2h.01"/><path d="M10.3 3.7 2.6 17.2a2.2 2.2 0 0 0 1.9 3.3h15a2.2 2.2 0 0 0 1.9-3.3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg></div>
+    <div class="confirm-title" id="abort-title" data-i18n="modalAbort.title">Прервать игру?</div>
+    <p class="confirm-text" data-i18n="modalAbort.text">Текущая партия будет сброшена. Состав игроков сохранится.</p>
+    <div class="confirm-actions">
+      <button class="btn" data-action="abort-cancel" data-i18n="modalAbort.cancel">Продолжить игру</button>
+      <button class="btn btn-primary" data-action="abort-confirm" data-i18n="modalAbort.confirm">Да, прервать</button>
+    </div>
+  </div>
+</div>
+<div id="lang-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+  <div class="confirm-card glass" style="max-width:420px">
+    <div class="confirm-title" id="lang-modal-title" data-i18n="langSwitch.title">Language</div>
+    <div class="lang-list" id="lang-list"></div>
+    <div class="confirm-actions">
+      <button class="btn" data-action="lang-close" data-i18n="langSwitch.ok">OK</button>
+    </div>
+  </div>
+</div>
+<div id="ad-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ad-modal-title">
+  <div class="confirm-card glass ad-card">
+    <div class="confirm-icon ad-modal-icon" id="ad-modal-icon"></div>
+    <div class="confirm-title" id="ad-modal-title" data-i18n="modalAd.title">Реклама</div>
+    <p class="confirm-text" data-i18n="modalAd.text">Идёт загрузка видео, подождите немного...</p>
+    <div class="ad-progress"><div class="ad-progress-fill" id="ad-progress-fill"></div></div>
+  </div>
+</div>
+<div class="boot-veil" id="interstitial-veil" hidden></div>
+<div id="interstitial-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="interstitial-modal-title">
+  <div class="confirm-card glass ad-card">
+    <div class="confirm-icon ad-modal-icon" id="interstitial-modal-icon"></div>
+    <div class="confirm-title" id="interstitial-modal-title" data-i18n="modalInterstitial.title">Реклама</div>
+    <p class="confirm-text" data-i18n="modalInterstitial.text">Показываем рекламу партнёров...</p>
+    <div class="ad-progress"><div class="ad-progress-fill" id="interstitial-progress-fill"></div></div>
+  </div>
+</div>
+<div id="dev-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
+  <div class="confirm-card glass dev-card">
+    <div class="confirm-title" id="dev-modal-title" data-i18n="dev.title">Меню разработчика</div>
+    <div class="dev-body">
+      <div class="dev-section">
+        <div class="dev-section-title" data-i18n="dev.sectionTest">Тест рекламы</div>
+        <div class="dev-row">
+          <button class="btn btn-sm" data-action="dev-test-rewarded" data-i18n="dev.testRewarded">Rewarded</button>
+          <button class="btn btn-sm" data-action="dev-test-interstitial" data-i18n="dev.testInterstitial">Interstitial</button>
+        </div>
+      </div>
+      <div class="dev-section">
+        <div class="dev-section-title" data-i18n="dev.sectionStatus">Статус рекламы</div>
+        <div class="dev-status" id="dev-status"></div>
+      </div>
+      <div class="dev-section">
+        <div class="dev-section-title" data-i18n="dev.sectionSdk">Рекламный SDK</div>
+        <div class="dev-seg" id="dev-sdk-seg"></div>
+      </div>
+      <div class="dev-section">
+        <div class="dev-section-title" data-i18n="dev.sectionRegion">Регион (тест)</div>
+        <input id="dev-region-input" class="dev-input" type="text" maxlength="8" data-i18n-placeholder="dev.regionPlaceholder" autocomplete="off"/>
+      </div>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn" data-action="dev-close" data-i18n="dev.close">Закрыть</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var ICONS = {
+    mafia: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.1 14.6 11.4 12 13.5 9.4 11.4 12 2.1Z"/><path d="M7.4 13.5h9.2a1 1 0 0 1 0 2H7.4a1 1 0 0 1 0-2Z"/><path d="M10.6 15.7h2.8v3.7a1.4 1.4 0 0 1-2.8 0v-3.7Z"/><circle cx="12" cy="20.5" r="1.1"/></svg>',
+    don: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-1.5 12h-15L3 7z"/></svg>',
+    sheriff: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16l-5.4 2.9 1-6.1L3.2 8.5l6.1-.9L12 2z"/></svg>',
+    doctor: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>',
+    civilian: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.2" r="3.4"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v.8a.8.8 0 0 1-.8.8H6.3a.8.8 0 0 1-.8-.8Z"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.4 0-6.2 2.2-6.9 5.3-.1.4.2.7.6.7h12.6c.4 0 .7-.3.6-.7C15.2 16.2 12.4 14 9 14z"/><path d="M16.5 12.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm.4 1.6c2.7.3 4.8 2.1 5.5 4.8.1.4-.2.6-.5.6h-2.2c-.2-1.9-1-3.6-2.3-4.9.1-.2.3-.4.5-.5z"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="4" width="12" height="15" rx="2.4" transform="rotate(7 14 11.5)"/><rect x="3.5" y="5" width="12" height="15" rx="2.4"/></svg>',
+    flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8.5" y="3.5" width="11" height="14.5" rx="2.2" transform="rotate(7 14 10.75)"/><rect x="4" y="6" width="11" height="14.5" rx="2.2" fill="#12151E"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M4.8 4.8l1.4 1.4M17.8 17.8l1.4 1.4M19.2 4.8l-1.4 1.4M6.2 17.8l-1.4 1.4"/></svg>',
+    scales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8.5 20h7M12 4.5L5.5 6.5M12 4.5l6.5 2M5.5 6.5L3 12a2.8 2.8 0 0 0 5 0L5.5 6.5zM18.5 6.5L16 12a2.8 2.8 0 0 0 5 0l-2.5-5.5z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4.5M17 5h3a3 3 0 0 1-3 4.5M12 14v3M8.5 20h7M9.5 17h5l.8 3H8.7l.8-3z"/></svg>'
+  };
+  var ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  var ICON_CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+  var KEYHOLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a5 5 0 0 1 2.6 9.3L16.5 21h-9l1.9-8.7A5 5 0 0 1 12 3z"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+  var FLAG_SVG = {
+    ru: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/></svg>',
+    en: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><g stroke="#fff" stroke-width="4"><line x1="0" y1="0" x2="30" y2="20"/><line x1="30" y1="0" x2="0" y2="20"/></g><g stroke="#C8102E" stroke-width="1.6"><line x1="0" y1="0" x2="30" y2="20"/><line x1="30" y1="0" x2="0" y2="20"/></g><rect x="0" y="7.5" width="30" height="5" fill="#fff"/><rect x="12.5" y="0" width="5" height="20" fill="#fff"/><rect x="0" y="8.5" width="30" height="3" fill="#C8102E"/><rect x="13.5" y="0" width="3" height="20" fill="#C8102E"/></svg>',
+    es: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg>',
+    pt: '<svg viewBox="0 0 30 20"><rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="3.4" fill="#FFCC00" stroke="#fff" stroke-width=".6"/></svg>',
+    de: '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg>',
+    fr: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>',
+    it: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>',
+    pl: '<svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/></svg>',
+    tr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17"/><circle cx="12" cy="10" r="6" fill="#fff"/><circle cx="14.1" cy="10" r="4.9" fill="#E30A17"/><polygon fill="#fff" points="20,7.6 20.558,9.231 22.283,9.258 20.904,10.294 21.411,11.942 20,10.95 18.589,11.942 19.096,10.294 17.717,9.258 19.442,9.231"/></svg>',
+    ko: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#0047A0"/><path d="M15,4.5 A5.5,5.5 0 0 1 15,10 A2.75,2.75 0 0 0 15,15.5 A5.5,5.5 0 0 0 15,4.5 Z" fill="#CD2E3A"/></svg>',
+    id: '<svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#FF0000"/><rect y="10" width="30" height="10" fill="#fff"/></svg>',
+    ro: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#002B7F"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/></svg>'
+  };
+
+  var LANGUAGES = [
+    { code: 'ru', native: 'Русский', english: 'Russian' },
+    { code: 'en', native: 'English', english: '' },
+    { code: 'es', native: 'Español', english: 'Spanish' },
+    { code: 'pt', native: 'Português', english: 'Portuguese' },
+    { code: 'de', native: 'Deutsch', english: 'German' },
+    { code: 'fr', native: 'Français', english: 'French' },
+    { code: 'it', native: 'Italiano', english: 'Italian' },
+    { code: 'pl', native: 'Polski', english: 'Polish' },
+    { code: 'tr', native: 'Türkçe', english: 'Turkish' },
+    { code: 'ko', native: '한국어', english: 'Korean' },
+    { code: 'id', native: 'Bahasa Indonesia', english: 'Indonesian' },
+    { code: 'ro', native: 'Română', english: 'Romanian' }
+  ];
+  var LANG_STORAGE_KEY = 'shadow-city-lang';
+  var AD_FREE_KEY = 'shadow-city-ad-free-until';
+  var AD_WATCH_DURATION = 2600;
+  var adModalTimer = null;
+  var INTERSTITIAL_LAST_KEY = 'shadow-city-interstitial-last';
+  var INTERSTITIAL_COOLDOWN = 5 * 60 * 1000;
+  var INTERSTITIAL_DURATION = 2500;
+  var interstitialTimer = null;
+  var AD_SDK_KEY = 'shadow-city-ad-sdk';
+  var AD_REGION_KEY = 'shadow-city-ad-region';
+  var AD_SDKS = ['auto', 'appodeal', 'yandex'];
+  var deviceRegion = '';
+  var devTapCount = 0;
+  var devTapTimer = null;
+  var I18N_CACHE = {};
+  var I18N_PENDING = {};
+  var currentLang = 'ru';
+
+  function langByCode(code) {
+    for (var i = 0; i < LANGUAGES.length; i++) if (LANGUAGES[i].code === code) return LANGUAGES[i];
+    return LANGUAGES[0];
+  }
+
+  function loadLocale(code) {
+    if (I18N_CACHE[code]) return Promise.resolve(I18N_CACHE[code]);
+    if (I18N_PENDING[code]) return I18N_PENDING[code];
+    var p = fetch('locales/' + code + '.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('missing locale ' + code);
+        return res.json();
+      })
+      .then(function (data) {
+        I18N_CACHE[code] = data;
+        delete I18N_PENDING[code];
+        return data;
+      })
+      .catch(function (err) {
+        delete I18N_PENDING[code];
+        throw err;
+      });
+    I18N_PENDING[code] = p;
+    return p;
+  }
+
+  function dig(obj, path) {
+    var parts = path.split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function interpolate(str, vars) {
+    if (!vars) return str;
+    return str.replace(/\{(\w+)\}/g, function (m, key) {
+      return Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : m;
+    });
+  }
+
+  function t(key, vars) {
+    var dict = I18N_CACHE[currentLang] || I18N_CACHE.ru;
+    var val = dict ? dig(dict, key) : undefined;
+    if (val === undefined) {
+      var fallback = I18N_CACHE.ru;
+      val = fallback ? dig(fallback, key) : undefined;
+    }
+    if (val === undefined) return key;
+    return interpolate(val, vars);
+  }
+
+  function applyI18n(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    scope.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    scope.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    scope.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
+    });
+  }
+
+  function updateLangSwitchUI() {
+    var l = langByCode(currentLang);
+    $('lang-switch-flag').innerHTML = FLAG_SVG[l.code] || '';
+    $('lang-switch-code').textContent = l.code.toUpperCase();
+  }
+
+  function renderLangList() {
+    var list = $('lang-list');
+    list.innerHTML = '';
+    LANGUAGES.forEach(function (l) {
+      var tile = document.createElement('button');
+      tile.className = 'btn lang-tile' + (l.code === currentLang ? ' active' : '');
+      tile.setAttribute('data-action', 'lang-select');
+      tile.setAttribute('data-code', l.code);
+      tile.innerHTML = '<span class="flag-icon">' + (FLAG_SVG[l.code] || '') + '</span>' +
+        '<span class="lang-tile-names"><span class="lang-tile-native">' + l.native + '</span>' +
+        '<span class="lang-tile-en">' + (l.english || l.native) + '</span></span>';
+      list.appendChild(tile);
+    });
+  }
+
+  function openLangModal() {
+    renderLangList();
+    var modal = $('lang-modal');
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+  }
+
+  function closeLangModal() {
+    var modal = $('lang-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+  }
+
+  function selectLanguage(code) {
+    if (code === currentLang) { closeLangModal(); return; }
+    loadLocale(code).then(function () {
+      currentLang = code;
+      try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch (err) {}
+      updateLangSwitchUI();
+      applyI18n();
+      renderDynamicTexts();
+      closeLangModal();
+    }).catch(function () {
+      toast(t('langSwitch.notAvailable'));
+    });
+  }
+
+  function renderDynamicTexts() {
+    if (typeof refreshDynamicScreen === 'function') refreshDynamicScreen();
+  }
+
+  var ROLE_META = {
+    mafia: { color: '#FF2A54', dark: '#6E0D21', team: 'mafia' },
+    don: { color: '#FFB300', dark: '#6B4700', team: 'mafia' },
+    sheriff: { color: '#00A3FF', dark: '#00426B', team: 'city' },
+    doctor: { color: '#00E676', dark: '#00572C', team: 'city' },
+    civilian: { color: '#8E9BAE', dark: '#252B36', team: 'city' }
+  };
+  var ROLE_I18N_KEY = { mafia: 'mafia', don: 'don', sheriff: 'sheriff', doctor: 'doctor', civilian: 'civilian' };
+  function roleName(role) { return t('roles.' + ROLE_I18N_KEY[role] + 'Name'); }
+  function roleMemo(role) { return t('roles.' + ROLE_I18N_KEY[role] + 'Memo'); }
+
+  var state = {
+    screen: 'lobby',
+    players: [],
+    nextId: 1,
+    deck: { mafia: 2, don: 0, sheriff: 1, doctor: 1 },
+    dealIndex: 0,
+    dealState: 'back',
+    round: 0,
+    phase: 'night',
+    nightQueue: [],
+    nightStepIndex: 0,
+    selection: null,
+    nightTargets: { mafia: null, sheriff: null, doctor: null },
+    lastDocTarget: null,
+    docSelfUsed: false,
+    rolesVisible: true,
+    morningSummary: '',
+    courtSummary: '',
+    votes: {},
+    voteRound: 1,
+    roundCandidates: [],
+    log: [],
+    finalWinner: null,
+    seatsAnimate: false
+  };
+
+  var timerInterval = null;
+  var timerRemaining = 120;
+  var timerRunning = false;
+  var toastTimeout = null;
+  var transitionActive = false;
+  var lastSay = '';
+  var lastDo = '';
+  var lastBannerKey = null;
+  var dealRevealedAt = 0;
+  var dealReleaseTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(text) {
+    var el = $('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    $('screen-' + name).classList.add('active');
+    state.screen = name;
+    updateGlobalNav();
+  }
+
+  function isGameStarted() {
+    return state.players.some(function (p) { return p.role; });
+  }
+
+  function updateGlobalNav() {
+    var button = $('global-nav');
+    var mode = '';
+    if ((state.screen === 'players' || state.screen === 'deck' || state.screen === 'rules') && !isGameStarted()) mode = 'back';
+    else if ((state.screen === 'deal' || state.screen === 'console' || state.screen === 'court') && isGameStarted()) mode = 'abort';
+    button.hidden = !mode;
+    button.classList.toggle('visible', !!mode);
+    button.classList.toggle('abort', mode === 'abort');
+    button.setAttribute('data-mode', mode);
+    $('global-nav-label').textContent = mode === 'abort' ? t('nav.abort') : t('nav.back');
+  }
+
+  function openResultModal() {
+    var modal = $('result-modal');
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+  }
+
+  function closeResultModal() {
+    var modal = $('result-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+  }
+
+  function openAbortModal() {
+    var modal = $('abort-modal');
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+  }
+
+  function closeAbortModal() {
+    var modal = $('abort-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+  }
+
+  function resetGameState() {
+    stopTimerInterval();
+    timerRunning = false;
+    timerRemaining = 120;
+    updateTimerUI();
+    state.players.forEach(function (p) { p.role = null; p.alive = true; p.onTrial = false; });
+    state.dealIndex = 0;
+    state.dealState = 'back';
+    state.round = 0;
+    state.phase = 'night';
+    state.nightQueue = [];
+    state.nightStepIndex = 0;
+    state.selection = null;
+    state.nightTargets = { mafia: null, sheriff: null, doctor: null };
+    state.lastDocTarget = null;
+    state.docSelfUsed = false;
+    state.rolesVisible = true;
+    state.votes = {};
+    state.voteRound = 1;
+    state.roundCandidates = [];
+    state.log = [];
+    state.morningSummary = '';
+    state.courtSummary = '';
+    state.seatsAnimate = false;
+    lastSay = '';
+    lastDo = '';
+    lastBannerKey = null;
+  }
+
+  function goTo(screen, title, sub, icon, color, after, duration) {
+    if (transitionActive) return;
+    var D = duration || 2000;
+    transitionActive = true;
+    $('tr-icon').innerHTML = icon || KEYHOLE;
+    $('tr-icon').style.color = color || 'var(--don)';
+    $('tr-line').style.background = 'linear-gradient(90deg,transparent,' + (color || 'var(--don)') + ',transparent)';
+    $('tr-title').textContent = title;
+    $('tr-sub').textContent = sub || '';
+    var ov = $('transition');
+    ov.classList.remove('show');
+    void ov.offsetWidth;
+    ov.classList.add('show');
+    setTimeout(function () {
+      showScreen(screen);
+      if (after) after();
+    }, D * 0.55);
+    setTimeout(function () {
+      ov.classList.remove('show');
+      transitionActive = false;
+    }, D * 0.8);
+  }
+
+  function findPlayer(id) {
+    for (var i = 0; i < state.players.length; i++) {
+      if (state.players[i].id === id) return state.players[i];
+    }
+    return null;
+  }
+
+  function isMafiaTeam(p) { return ROLE_META[p.role].team === 'mafia'; }
+
+  function aliveMafiaCount() {
+    return state.players.filter(function (p) { return p.alive && isMafiaTeam(p); }).length;
+  }
+
+  function aliveCityCount() {
+    return state.players.filter(function (p) { return p.alive && !isMafiaTeam(p); }).length;
+  }
+
+  function checkWin() {
+    var m = aliveMafiaCount();
+    if (m === 0) return 'civilians';
+    if (m >= aliveCityCount()) return 'mafia';
+    return null;
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function logEvent(icon, text) { state.log.push({ icon: icon, text: text }); }
+
+  function recommendedDeck(n) {
+    if (n < 6) return { mafia: 1, don: 0, sheriff: 0, doctor: 0 };
+    var table = {
+      6:  { mafia: 1, don: 0, sheriff: 1, doctor: 0 },
+      7:  { mafia: 2, don: 0, sheriff: 1, doctor: 1 },
+      8:  { mafia: 2, don: 0, sheriff: 1, doctor: 1 },
+      9:  { mafia: 3, don: 0, sheriff: 1, doctor: 1 },
+      10: { mafia: 3, don: 0, sheriff: 1, doctor: 1 },
+      11: { mafia: 3, don: 0, sheriff: 1, doctor: 1 },
+      12: { mafia: 3, don: 0, sheriff: 1, doctor: 1 }
+    };
+    return table[n] || table[12];
+  }
+
+  function isDeckBalanced() {
+    var r = recommendedDeck(state.players.length);
+    var d = state.deck;
+    return (d.mafia + d.don) === (r.mafia + r.don) && d.sheriff === r.sheriff && d.doctor === r.doctor;
+  }
+
+  function autoBalance() {
+    var balance = recommendedDeck(state.players.length);
+    state.deck.mafia = balance.mafia;
+    state.deck.don = balance.don;
+    state.deck.sheriff = balance.sheriff;
+    state.deck.doctor = balance.doctor;
+  }
+
+  function civiliansCount() {
+    var d = state.deck;
+    return state.players.length - (d.mafia + d.don + d.sheriff + d.doctor);
+  }
+
+  function assignRoles() {
+    var roles = [];
+    var d = state.deck;
+    for (var i = 0; i < d.mafia; i++) roles.push('mafia');
+    for (var j = 0; j < d.don; j++) roles.push('don');
+    for (var k = 0; k < d.sheriff; k++) roles.push('sheriff');
+    for (var m = 0; m < d.doctor; m++) roles.push('doctor');
+    while (roles.length < state.players.length) roles.push('civilian');
+    var shuffled = shuffle(roles);
+    state.players.forEach(function (p, idx) {
+      p.role = shuffled[idx];
+      p.alive = true;
+      p.onTrial = false;
+    });
+  }
+
+  var STORAGE_KEY = 'shadow-city-players';
+
+  function savePlayers() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.players.map(function (p) { return p.name; })));
+    } catch (err) {}
+  }
+
+  function loadPlayers() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var names = JSON.parse(raw);
+      if (!Array.isArray(names)) return;
+      names.slice(0, 12).forEach(function (n) {
+        if (typeof n === 'string' && n.trim()) {
+          state.players.push({ id: state.nextId++, name: n.trim().slice(0, 12), role: null, alive: true, onTrial: false });
+        }
+      });
+    } catch (err) {}
+  }
+
+  function getAdFreeUntil() {
+    var raw = null;
+    try { raw = localStorage.getItem(AD_FREE_KEY); } catch (err) {}
+    var until = raw ? Number(raw) : 0;
+    return isNaN(until) ? 0 : until;
+  }
+
+  function updateAdButtonUI() {
+    var btn = $('ad-btn'); if (!btn) return;
+    var icon = $('ad-btn-icon'), title = $('ad-btn-title'), sub = $('ad-btn-sub');
+    var remaining = getAdFreeUntil() - Date.now();
+    if (remaining > 0) {
+      btn.disabled = true;
+      icon.innerHTML = ICON_CHECK;
+      title.textContent = t('lobby.adRemainingLabel');
+      var h = Math.floor(remaining / 3600000);
+      var m = Math.max(1, Math.round((remaining % 3600000) / 60000));
+      sub.textContent = h > 0 ? t('lobby.adRemainingHours', { h: h, m: m }) : t('lobby.adRemainingMinutes', { m: m });
+    } else {
+      btn.disabled = false;
+      icon.innerHTML = ICON_PLAY;
+      title.textContent = t('lobby.adTitle');
+      sub.textContent = t('lobby.adSub');
+    }
+  }
+
+  function nativeAdsPlugin() {
+    try {
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins) {
+        return window.Capacitor.Plugins.MafiaAds || null;
+      }
+    } catch (err) {}
+    return null;
+  }
+
+  function resolveAdProvider() {
+    var forced = getAdSdk();
+    if (forced !== 'auto') return forced;
+    var region = '';
+    try { region = (localStorage.getItem(AD_REGION_KEY) || '').trim().toUpperCase(); } catch (err) {}
+    if (!region) region = deviceRegion;
+    return (region === 'RU' || region === 'BY') ? 'yandex' : 'appodeal';
+  }
+
+  function initNativeAds() {
+    var plugin = nativeAdsPlugin();
+    if (!plugin) return;
+    plugin.initialize({}).catch(function () {});
+    plugin.getDeviceRegion().then(function (res) {
+      deviceRegion = ((res && res.country) || '').toUpperCase();
+    }).catch(function () {});
+  }
+
+  function cancelAdModal(message) {
+    var modal = $('ad-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+    if (message) toast(message);
+  }
+
+  function openAdModal(forceTest) {
+    var modal = $('ad-modal'), fill = $('ad-progress-fill');
+    $('ad-modal-icon').innerHTML = ICON_PLAY;
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    modal.hidden = false;
+    var plugin = nativeAdsPlugin();
+    requestAnimationFrame(function () {
+      modal.classList.add('show');
+      if (plugin) {
+        requestAnimationFrame(function () {
+          fill.style.transition = 'width 1600ms ease-out';
+          fill.style.width = '70%';
+        });
+        plugin.showRewarded({ provider: resolveAdProvider(), forceTest: !!forceTest }).then(function (res) {
+          fill.style.transition = 'width 180ms ease-out';
+          fill.style.width = '100%';
+          setTimeout(function () {
+            if (res && res.rewarded) completeAdReward(); else cancelAdModal(t('modalAd.notRewarded'));
+          }, 200);
+        }).catch(function () {
+          cancelAdModal(t('modalAd.notRewarded'));
+        });
+        return;
+      }
+      requestAnimationFrame(function () {
+        fill.style.transition = 'width ' + AD_WATCH_DURATION + 'ms linear';
+        fill.style.width = '100%';
+      });
+    });
+    if (plugin) return;
+    clearTimeout(adModalTimer);
+    adModalTimer = setTimeout(completeAdReward, AD_WATCH_DURATION + 150);
+  }
+
+  function completeAdReward() {
+    var modal = $('ad-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+    try { localStorage.setItem(AD_FREE_KEY, String(Date.now() + 24 * 60 * 60 * 1000)); } catch (err) {}
+    updateAdButtonUI();
+    toast(t('modalAd.rewardToast'));
+  }
+
+  function refreshDynamicScreen() {
+    updateAdButtonUI();
+    if (!$('dev-modal').hidden) { renderDevStatus(); renderDevSdkSeg(); }
+  }
+
+  function playInterstitial(after, forceTest) {
+    var veil = $('interstitial-veil');
+    veil.hidden = false;
+    requestAnimationFrame(function () { veil.classList.add('show'); });
+    var plugin = nativeAdsPlugin();
+    if (plugin) {
+      plugin.showInterstitial({ provider: resolveAdProvider(), forceTest: !!forceTest }).catch(function () { return null; }).then(function () {
+        veil.classList.remove('show');
+        setTimeout(function () { veil.hidden = true; after(); }, 420);
+      });
+      return;
+    }
+    interstitialTimer = setTimeout(function () {
+      var modal = $('interstitial-modal'), fill = $('interstitial-progress-fill');
+      $('interstitial-modal-icon').innerHTML = ICON_PLAY;
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      modal.hidden = false;
+      requestAnimationFrame(function () {
+        modal.classList.add('show');
+        veil.classList.remove('show');
+        setTimeout(function () { veil.hidden = true; }, 420);
+        requestAnimationFrame(function () {
+          fill.style.transition = 'width ' + INTERSTITIAL_DURATION + 'ms linear';
+          fill.style.width = '100%';
+        });
+      });
+      interstitialTimer = setTimeout(function () {
+        modal.classList.remove('show');
+        setTimeout(function () {
+          modal.hidden = true;
+          after();
+        }, 220);
+      }, INTERSTITIAL_DURATION + 150);
+    }, 1000);
+  }
+
+  function maybeShowInterstitial(after) {
+    var last = 0;
+    try { last = Number(localStorage.getItem(INTERSTITIAL_LAST_KEY)) || 0; } catch (err) {}
+    if (Date.now() - last < INTERSTITIAL_COOLDOWN) { after(); return; }
+    try { localStorage.setItem(INTERSTITIAL_LAST_KEY, String(Date.now())); } catch (err) {}
+    playInterstitial(after);
+  }
+
+  function getAdSdk() {
+    var v = null;
+    try { v = localStorage.getItem(AD_SDK_KEY); } catch (err) {}
+    return AD_SDKS.indexOf(v) >= 0 ? v : AD_SDKS[0];
+  }
+
+  function setAdSdk(sdk) {
+    if (AD_SDKS.indexOf(sdk) < 0) return;
+    try { localStorage.setItem(AD_SDK_KEY, sdk); } catch (err) {}
+    renderDevSdkSeg();
+  }
+
+  function renderDevSdkSeg() {
+    var seg = $('dev-sdk-seg');
+    var current = getAdSdk();
+    seg.innerHTML = '';
+    AD_SDKS.forEach(function (sdk) {
+      var btn = document.createElement('button');
+      btn.className = 'btn btn-sm' + (sdk === current ? ' active' : '');
+      btn.setAttribute('data-action', 'dev-sdk-select');
+      btn.setAttribute('data-sdk', sdk);
+      btn.textContent = t('dev.sdk' + sdk.charAt(0).toUpperCase() + sdk.slice(1));
+      seg.appendChild(btn);
+    });
+  }
+
+  function renderDevStatus() {
+    var box = $('dev-status');
+    var remaining = getAdFreeUntil() - Date.now();
+    var rewardLine = '<b>' + t('dev.statusRewardedLabel') + ':</b> ';
+    if (remaining > 0) {
+      var h = Math.floor(remaining / 3600000);
+      var m = Math.max(1, Math.round((remaining % 3600000) / 60000));
+      rewardLine += h > 0 ? t('lobby.adRemainingHours', { h: h, m: m }) : t('lobby.adRemainingMinutes', { m: m });
+    } else {
+      rewardLine += t('dev.statusInactive');
+    }
+    var last = 0;
+    try { last = Number(localStorage.getItem(INTERSTITIAL_LAST_KEY)) || 0; } catch (err) {}
+    var interLine = '<b>' + t('dev.statusInterstitialLabel') + ':</b> ';
+    if (!last) {
+      interLine += t('dev.statusNever');
+    } else {
+      var sinceMs = Date.now() - last;
+      interLine += sinceMs >= INTERSTITIAL_COOLDOWN ? t('dev.statusReady') : t('dev.statusAgo', { m: Math.max(1, Math.round(sinceMs / 60000)) });
+    }
+    var provider = resolveAdProvider();
+    var regionLine = '<b>' + t('dev.statusRegionLabel') + ':</b> ' + (deviceRegion || t('dev.statusRegionUnknown')) + ' \u2192 ' + t('dev.provider' + provider.charAt(0).toUpperCase() + provider.slice(1));
+    box.innerHTML = '<div>' + rewardLine + '</div><div>' + interLine + '</div><div>' + regionLine + '</div>';
+  }
+
+  function openDevModal() {
+    renderDevStatus();
+    renderDevSdkSeg();
+    var region = '';
+    try { region = localStorage.getItem(AD_REGION_KEY) || ''; } catch (err) {}
+    $('dev-region-input').value = region;
+    var modal = $('dev-modal');
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+  }
+
+  function closeDevModal() {
+    var modal = $('dev-modal');
+    modal.classList.remove('show');
+    setTimeout(function () { modal.hidden = true; }, 220);
+  }
+
+  function handleLogoTap() {
+    clearTimeout(devTapTimer);
+    devTapCount++;
+    if (devTapCount >= 10) {
+      devTapCount = 0;
+      openDevModal();
+      return;
+    }
+    if (devTapCount >= 6) toast(t('dev.tapsLeft', { n: 10 - devTapCount }));
+    devTapTimer = setTimeout(function () { devTapCount = 0; }, 1500);
+  }
+
+  function renderLobby() {
+    $('logo-emblem').innerHTML = KEYHOLE;
+    $('add-btn').innerHTML = ICON_PLUS;
+    updateAdButtonUI();
+  }
+
+  function updatePlayersChrome() {
+    $('players-count').textContent = t('players.count', { count: state.players.length });
+    $('to-deck-btn').disabled = state.players.length < 4;
+  }
+
+  function playerChipEl(p, i, animate) {
+    var chip = document.createElement('div');
+    chip.className = 'player-chip glass' + (animate ? ' stagger' : '');
+    chip.setAttribute('data-player-id', p.id);
+    if (animate) chip.style.setProperty('--i', i);
+    chip.innerHTML = '<span class="seat-num">' + (i + 1) + '</span>' +
+      '<span class="p-name">' + escapeHtml(p.name) + '</span>' +
+      '<button class="chip-del" data-action="remove-player" data-id="' + p.id + '" aria-label="' + t('players.removeAria') + '">' + ICON_CROSS + '</button>';
+    return chip;
+  }
+
+  function renderPlayers(animate) {
+    updatePlayersChrome();
+    var grid = $('players-grid');
+    grid.innerHTML = '';
+    state.players.forEach(function (p, i) { grid.appendChild(playerChipEl(p, i, !!animate)); });
+  }
+
+  function appendPlayerChip(p) {
+    $('players-grid').appendChild(playerChipEl(p, state.players.length - 1, false));
+    updatePlayersChrome();
+  }
+
+  function removePlayerChip(id) {
+    var chip = $('players-grid').querySelector('[data-player-id="' + id + '"]');
+    if (chip) chip.remove();
+    $('players-grid').querySelectorAll('.seat-num').forEach(function (el, i) { el.textContent = i + 1; });
+    updatePlayersChrome();
+  }
+
+  function updateDeckWarning() {
+    var el = $('deck-warning');
+    if (!el) return;
+    if (isDeckBalanced()) {
+      el.hidden = true;
+      return;
+    }
+    var r = recommendedDeck(state.players.length);
+    $('deck-warning-text').textContent = t('deck.warning', {
+      count: state.players.length,
+      mafia: r.mafia,
+      don: r.don ? t('deck.warningDonPart', { count: r.don }) : '',
+      sheriff: r.sheriff,
+      doctor: r.doctor
+    });
+    el.hidden = false;
+  }
+
+  function deckIncDisabled(role) {
+    var d = state.deck;
+    var n = state.players.length;
+    var specials = d.mafia + d.don + d.sheriff + d.doctor;
+    if (specials >= n - 1) return true;
+    if ((role === 'sheriff' || role === 'doctor' || role === 'don') && d[role] >= 1) return true;
+    if (role === 'mafia' || role === 'don') {
+      var black = d.mafia + d.don + 1;
+      if (black >= n - black) return true;
+    }
+    return false;
+  }
+
+  function deckDecDisabled(role) {
+    var d = state.deck;
+    if (role === 'mafia' && d.mafia <= 1) return true;
+    if (role !== 'mafia' && d[role] <= 0) return true;
+    return false;
+  }
+
+  function updateDeckCounts() {
+    ['mafia', 'don', 'sheriff', 'doctor'].forEach(function (role) {
+      var countEl = document.querySelector('#deck-grid [data-role-count="' + role + '"]');
+      if (countEl) countEl.textContent = state.deck[role];
+      var decBtn = document.querySelector('#deck-grid [data-action="deck-dec"][data-role="' + role + '"]');
+      var incBtn = document.querySelector('#deck-grid [data-action="deck-inc"][data-role="' + role + '"]');
+      if (decBtn) decBtn.disabled = deckDecDisabled(role);
+      if (incBtn) incBtn.disabled = deckIncDisabled(role);
+    });
+    $('civ-bar').innerHTML = t('deck.civilians', { count: civiliansCount() });
+    updateDeckWarning();
+  }
+
+  function changeDeck(role, delta) {
+    var d = state.deck;
+    var n = state.players.length;
+    var specials = d.mafia + d.don + d.sheriff + d.doctor;
+    if (delta > 0) {
+      if (specials >= n - 1) { toast(t('deck.toastNeedCivilian')); return; }
+      if ((role === 'sheriff' || role === 'doctor' || role === 'don') && d[role] >= 1) return;
+      if (role === 'mafia' || role === 'don') {
+        var black = d.mafia + d.don + 1;
+        if (black >= n - black) {
+          toast(t('deck.toastBalanceInstantWin'));
+          return;
+        }
+      }
+      d[role]++;
+    } else {
+      if (role === 'mafia' && d.mafia <= 1) { toast(t('deck.toastMinMafia')); return; }
+      if (role !== 'mafia' && d[role] <= 0) return;
+      d[role]--;
+    }
+    updateDeckCounts();
+  }
+
+  function renderDeck(animate) {
+    $('deck-count').textContent = t('deck.count', { count: state.players.length });
+    var defs = [
+      { key: 'mafia', label: t('deck.roleMafia'), tag: '' },
+      { key: 'don', label: t('deck.roleDon'), tag: t('deck.optional') },
+      { key: 'sheriff', label: t('deck.roleSheriff'), tag: '' },
+      { key: 'doctor', label: t('deck.roleDoctor'), tag: '' }
+    ];
+    var grid = $('deck-grid');
+    grid.innerHTML = '';
+    defs.forEach(function (d, i) {
+      var meta = ROLE_META[d.key];
+      var card = document.createElement('div');
+      card.className = 'role-card glass' + (animate ? ' stagger' : '');
+      card.setAttribute('data-role-card', d.key);
+      card.style.setProperty('--i', i);
+      card.style.setProperty('--glow', meta.color);
+      card.innerHTML = '<div class="role-icon" style="color:' + meta.color + '">' + ICONS[d.key] + '</div>' +
+        '<div><div class="role-name" style="color:' + meta.color + '">' + d.label + '</div>' +
+        (d.tag ? '<div class="role-tag">' + d.tag + '</div>' : '') + '</div>' +
+        '<div class="count-controls">' +
+        '<button class="btn cbtn" data-action="deck-dec" data-role="' + d.key + '" aria-label="' + t('deck.lessAria') + '"' + (deckDecDisabled(d.key) ? ' disabled' : '') + '>' + ICON_MINUS + '</button>' +
+        '<span class="count-val" data-role-count="' + d.key + '">' + state.deck[d.key] + '</span>' +
+        '<button class="btn cbtn" data-action="deck-inc" data-role="' + d.key + '" aria-label="' + t('deck.moreAria') + '"' + (deckIncDisabled(d.key) ? ' disabled' : '') + '>' + ICON_PLUS + '</button>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+    $('civ-bar').innerHTML = t('deck.civilians', { count: civiliansCount() });
+    updateDeckWarning();
+  }
+
+  function accomplicesBlock(player) {
+    if (!isMafiaTeam(player)) return '';
+    var mates = state.players
+      .filter(function (p) { return p !== player && isMafiaTeam(p); })
+      .map(function (p) {
+        var name = escapeHtml(p.name);
+        return p.role === 'don' ? '<span style="color:var(--don)">' + name + '</span>' : name;
+      });
+    if (!mates.length) return '<div class="mates"><span>' + t('deal.mates') + '</span>' + t('deal.matesAlone') + '</div>';
+    return '<div class="mates"><span>' + t('deal.matesYours') + '</span>' + mates.join(', ') + '</div>';
+  }
+
+  function renderDeal() {
+    var player = state.players[state.dealIndex];
+    var meta = ROLE_META[player.role];
+    $('deal-progress').textContent = t('deal.progress', { index: state.dealIndex + 1, total: state.players.length });
+    $('deal-stage').innerHTML = '<div class="deal-heading stagger" style="--i:0">' + t('deal.passPhone') + '</div>' +
+      '<div class="deal-player-name stagger" style="--i:1">' + escapeHtml(player.name) + '</div>' +
+      '<div class="deal-scene stagger" style="--i:2">' +
+      '<div class="deal-flip" id="deal-flip">' +
+      '<div class="deal-face deal-front">' +
+      '<div class="back-emblem">' + KEYHOLE + '</div>' +
+      '<div class="back-hint">' + t('deal.holdHint') + '</div>' +
+      '</div>' +
+      '<div class="deal-face deal-rear" style="background:linear-gradient(150deg,' + meta.dark + ' -18%,rgba(13,17,29,.98) 72%,#05070D 100%)">' +
+      '<div class="role-icon big" style="color:' + meta.color + '">' + ICONS[player.role] + '</div>' +
+      '<div class="deal-role-name" style="color:' + meta.color + '">' + roleName(player.role) + '</div>' +
+      '<p class="deal-memo">' + roleMemo(player.role) + '</p>' + accomplicesBlock(player) +
+      '</div></div></div>' +
+      '<div class="deal-corner stagger" style="--i:3">' +
+      '<button class="mini-link" data-action="deal-redeal">' + t('deal.redeal') + '</button>' +
+      '</div>';
+  }
+
+  function currentNightStep() {
+    return state.nightStepIndex < state.nightQueue.length ? state.nightQueue[state.nightStepIndex] : 'resolve';
+  }
+
+  function buildNightQueue() {
+    var q = ['mafia'];
+    var sheriff = state.players.find(function (p) { return p.role === 'sheriff'; });
+    var doctor = state.players.find(function (p) { return p.role === 'doctor'; });
+    if (sheriff && sheriff.alive) q.push('sheriff');
+    if (doctor && doctor.alive) q.push('doctor');
+    return q;
+  }
+
+  function teleprompterContent() {
+    if (state.phase === 'night') {
+      var step = currentNightStep();
+      if (step === 'mafia') return { say: t('console.sayMafia'), do: t('console.doMafia') };
+      if (step === 'sheriff') return { say: t('console.saySheriff'), do: t('console.doSheriff') };
+      if (step === 'doctor') return { say: t('console.sayDoctor'), do: t('console.doDoctor') };
+      return { say: t('console.sayNightDone'), do: t('console.doNightDone') };
+    }
+    if (state.phase === 'day') return { say: state.morningSummary, do: t('console.doDay') };
+    return { say: state.courtSummary, do: t('console.doCourtResult') };
+  }
+
+  function canSelect(p, step) {
+    if (!p.alive) return false;
+    if (step === 'sheriff' && p.role === 'sheriff') return false;
+    if (step === 'doctor') {
+      if (state.lastDocTarget === p.id) return false;
+      if (p.role === 'doctor' && state.docSelfUsed) return false;
+    }
+    return true;
+  }
+
+  function stepColor(step) {
+    if (step === 'mafia') return '#FF2A54';
+    if (step === 'sheriff') return '#00A3FF';
+    if (step === 'doctor') return '#00E676';
+    return '#FFB300';
+  }
+
+  function renderSeats(animate) {
+    var grid = $('seats');
+    grid.innerHTML = '';
+    var step = state.phase === 'night' ? currentNightStep() : null;
+    state.players.forEach(function (p, i) {
+      var meta = ROLE_META[p.role];
+      var el = document.createElement('div');
+      el.className = 'seat glass' + (p.alive ? '' : ' dead');
+      if (animate) { el.classList.add('stagger'); el.style.setProperty('--i', i); }
+      var selectable = false;
+      if (state.phase === 'night' && step !== 'resolve' && canSelect(p, step)) selectable = true;
+      if (selectable) {
+        el.classList.add('selectable');
+        el.setAttribute('data-action', 'seat-tap');
+        el.setAttribute('data-id', p.id);
+      }
+      if (state.rolesVisible && state.phase !== 'court-result') {
+        el.classList.add('role-visible');
+        el.style.setProperty('--role-color', meta.color);
+      }
+      if (state.phase === 'night') {
+        var nightSteps = ['mafia', 'sheriff', 'doctor'].filter(function (role) {
+          return state.nightTargets[role] === p.id;
+        });
+        if (state.selection === p.id && nightSteps.indexOf(step) < 0) nightSteps.push(step);
+        if (nightSteps.length) {
+          el.classList.add('night-target');
+          var nightColor = stepColor(nightSteps[nightSteps.length - 1]);
+          var gradient;
+          if (nightSteps.length === 1) {
+            gradient = 'linear-gradient(120deg,' + nightColor + '72 0%,' + nightColor + '31 64%,#12151E 100%)';
+          } else {
+            var parts = [];
+            var segW = 100 / nightSteps.length;
+            for (var nightI = 0; nightI < nightSteps.length; nightI++) {
+              var partColor = stepColor(nightSteps[nightI]);
+              var start = (nightI * segW).toFixed(2);
+              var end = ((nightI + 1) * segW).toFixed(2);
+              parts.push(partColor + '66 ' + start + '%,' + partColor + '66 ' + end + '%');
+            }
+            gradient = 'linear-gradient(90deg,' + parts.join(',') + ')';
+          }
+          el.style.setProperty('--night-color', nightColor);
+          el.style.setProperty('--night-border', nightColor + '8c');
+          el.style.setProperty('--night-gradient', gradient);
+        }
+      }
+      if (state.phase === 'night' && state.selection === p.id) {
+        el.classList.add('selected');
+        el.style.setProperty('--sel', stepColor(step));
+      }
+      var html = '<span class="s-name">' + (i + 1) + '. ' + escapeHtml(p.name) + '</span>';
+      if (state.rolesVisible && state.phase !== 'court-result') html += '<span class="role-line">' + roleName(p.role) + '</span>';
+      if (!p.alive) html += '<span class="s-mark">💀</span>';
+      else if (state.phase === 'night' && step === 'doctor' && (state.lastDocTarget === p.id || (p.role === 'doctor' && state.docSelfUsed))) html += '<span class="s-mark">🔒</span>';
+      el.innerHTML = html;
+      grid.appendChild(el);
+    });
+  }
+
+  function renderBanner() {
+    var b = $('check-banner');
+    var show = state.phase === 'night' && currentNightStep() === 'sheriff' && state.selection;
+    var key = show ? state.phase + '|' + state.round + '|' + state.selection : 'off';
+    if (key === lastBannerKey) return;
+    lastBannerKey = key;
+    if (!show) { b.hidden = true; return; }
+    var target = findPlayer(state.selection);
+    b.hidden = false;
+    b.className = 'check-banner ' + (isMafiaTeam(target) ? 'banner-mafia' : 'banner-city');
+    b.textContent = isMafiaTeam(target) ? t('console.bannerMafia') : t('console.bannerCity');
+  }
+
+  function renderActionBar() {
+    var btn = $('action-btn');
+    var label = '';
+    var disabled = false;
+    if (state.phase === 'night') {
+      var step = currentNightStep();
+      if (step === 'mafia') { label = t('console.actionMafia'); disabled = !state.selection; }
+      else if (step === 'sheriff') { label = t('console.actionSheriff'); disabled = !state.selection; }
+      else if (step === 'doctor') { label = t('console.actionDoctor'); disabled = !state.selection; }
+      else label = t('console.actionMorning');
+    } else if (state.phase === 'day') {
+      label = t('console.actionVote');
+    } else {
+      label = t('console.actionNextNight');
+    }
+    btn.textContent = label;
+    btn.disabled = disabled;
+    btn.classList.toggle('action-ready', !disabled);
+  }
+
+  function renderConsole() {
+    var badge = $('phase-badge');
+    if (state.phase === 'night') { badge.textContent = t('console.nightBadge', { round: state.round }); badge.className = 'badge phase-night'; }
+    else { badge.textContent = t('console.dayBadge', { round: state.round }); badge.className = 'badge phase-day'; }
+    document.querySelector('.teleprompter').style.setProperty('--phase-accent', state.phase === 'day' ? '#FFB300' : '#00A3FF');
+    $('roles-toggle').textContent = state.rolesVisible ? t('console.rolesVisible') : t('console.rolesHidden');
+    var tc = teleprompterContent();
+    if (tc.say !== lastSay || tc.do !== lastDo) {
+      lastSay = tc.say;
+      lastDo = tc.do;
+      var sayEl = $('say-text');
+      var doEl = $('do-text');
+      sayEl.textContent = tc.say;
+      doEl.textContent = tc.do;
+      [sayEl, doEl].forEach(function (el) {
+        el.classList.remove('swap');
+        void el.offsetWidth;
+        el.classList.add('swap');
+      });
+    }
+    $('timer-panel').hidden = state.phase !== 'day';
+    $('seats').classList.toggle('seats-wide', state.phase !== 'night');
+    renderSeats(state.seatsAnimate);
+    state.seatsAnimate = false;
+    renderBanner();
+    renderActionBar();
+  }
+
+  function resetTimer() {
+    stopTimerInterval();
+    timerRemaining = 120;
+    timerRunning = false;
+    updateTimerUI();
+  }
+
+  function stopTimerInterval() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function toggleTimer() {
+    timerRunning = !timerRunning;
+    stopTimerInterval();
+    if (timerRunning) {
+      timerInterval = setInterval(function () {
+        timerRemaining--;
+        if (timerRemaining <= 0) { timerRemaining = 0; timerRunning = false; stopTimerInterval(); }
+        updateTimerUI();
+      }, 1000);
+    }
+    updateTimerUI();
+  }
+
+  function updateTimerUI() {
+    var m = Math.floor(timerRemaining / 60);
+    var s = timerRemaining % 60;
+    var el = $('timer-display');
+    el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    el.classList.toggle('warn', timerRemaining <= 15);
+    var fill = $('timer-fill');
+    fill.style.width = (timerRemaining / 120 * 100).toFixed(1) + '%';
+    fill.classList.toggle('warn', timerRemaining <= 15);
+    $('timer-btn').innerHTML = timerRunning
+      ? ICON_PAUSE + '<span>' + t('console.pause') + '</span>'
+      : ICON_PLAY + '<span>' + t('console.start') + '</span>';
+  }
+
+  function confirmNightStep() {
+    var step = currentNightStep();
+    var target = findPlayer(state.selection);
+    if (step === 'mafia') {
+      state.nightTargets.mafia = target.id;
+      logEvent('🌙', t('console.logMafiaChoseTarget', { round: state.round, name: target.name }));
+    } else if (step === 'sheriff') {
+      state.nightTargets.sheriff = target.id;
+      var mafia = isMafiaTeam(target);
+      logEvent('🔍', t('console.logSheriffChecked', { name: target.name, result: mafia ? t('console.sheriffResultMafia') : t('console.sheriffResultCity') }));
+    } else if (step === 'doctor') {
+      state.nightTargets.doctor = target.id;
+      state.lastDocTarget = target.id;
+      if (target.role === 'doctor') state.docSelfUsed = true;
+    }
+    state.selection = null;
+    state.nightStepIndex++;
+    renderConsole();
+  }
+
+  function resolveMorning() {
+    var victim = findPlayer(state.nightTargets.mafia);
+    if (state.nightTargets.doctor === state.nightTargets.mafia) {
+      state.morningSummary = t('console.morningPeaceful');
+      logEvent('☀️', t('console.logDoctorSaved', { round: state.round, name: victim.name }));
+    } else {
+      victim.alive = false;
+      state.morningSummary = t('console.morningKilled', { name: victim.name, role: roleName(victim.role) });
+      logEvent('☀️', t('console.logMafiaKilled', { round: state.round, name: victim.name, role: roleName(victim.role) }));
+    }
+    var win = checkWin();
+    if (win) {
+      showFinal(win, t('console.instantWinReason'));
+      return;
+    }
+    state.phase = 'day';
+    state.selection = null;
+    state.votes = {};
+    state.seatsAnimate = true;
+    resetTimer();
+    renderConsole();
+  }
+
+  function seatTap(id) {
+    var p = findPlayer(id);
+    if (!p) return;
+    if (state.phase === 'night') {
+      var step = currentNightStep();
+      if (step === 'resolve' || !canSelect(p, step)) return;
+      state.selection = state.selection === id ? null : id;
+      renderConsole();
+    }
+  }
+
+  function totalVotes() {
+    var sum = 0;
+    for (var k in state.votes) sum += state.votes[k];
+    return sum;
+  }
+
+  function updateVoteControls() {
+    var aliveCount = state.players.filter(function (p) { return p.alive; }).length;
+    var used = totalVotes();
+    var atLimit = used >= aliveCount;
+    document.querySelectorAll('#court-list .court-row').forEach(function (row) {
+      var id = Number(row.getAttribute('data-player-id'));
+      var count = row.querySelector('.vote-controls .count-val');
+      var minus = row.querySelector('[data-action="vote-dec"]');
+      var plus = row.querySelector('[data-action="vote-inc"]');
+      if (count) count.textContent = state.votes[id] || 0;
+      if (minus) minus.disabled = !(state.votes[id] > 0);
+      if (plus) plus.disabled = atLimit;
+    });
+    var remaining = Math.max(0, aliveCount - used);
+    var pct = aliveCount ? Math.min(100, Math.round(used / aliveCount * 100)) : 0;
+    var resolveBtn = $('resolve-btn');
+    resolveBtn.disabled = remaining > 0;
+    resolveBtn.textContent = remaining > 0 ? t('court.remaining', { count: remaining }) : t('court.resolve');
+    $('court-total').innerHTML = '<div class="cv-row"><span>' + (remaining ? t('court.votesLabelRemaining', { count: remaining }) : t('court.votesLabelDone')) + '</span><b>' + used + ' / ' + aliveCount + '</b></div>' +
+      '<div class="cv-track"><div class="cv-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="court-tip">' + t('court.tip') + '</div>';
+  }
+
+  function renderCourt(animate) {
+    var aliveCount = state.players.filter(function (p) { return p.alive; }).length;
+    $('court-count').textContent = t('court.round', { round: state.voteRound, alive: aliveCount });
+    var list = $('court-list');
+    if (animate === false) { updateVoteControls(); return; }
+    list.innerHTML = '';
+    var eligible = state.roundCandidates.map(findPlayer).filter(function (p) { return p && p.alive; });
+    eligible.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'court-row glass stagger';
+      row.setAttribute('data-player-id', p.id);
+      row.style.setProperty('--i', i);
+      row.innerHTML = '<span class="court-name">' + escapeHtml(p.name) + '</span>' +
+        '<div class="vote-controls">' +
+        '<button class="btn cbtn sm" data-action="vote-dec" data-id="' + p.id + '" aria-label="' + t('court.lessAria') + '"' + (state.votes[p.id] > 0 ? '' : ' disabled') + '>' + ICON_MINUS + '</button>' +
+        '<span class="count-val">' + (state.votes[p.id] || 0) + '</span>' +
+        '<button class="btn cbtn sm" data-action="vote-inc" data-id="' + p.id + '" aria-label="' + t('court.moreAria') + '"' + (totalVotes() >= aliveCount ? ' disabled' : '') + '>' + ICON_PLUS + '</button>' +
+        '</div>';
+      list.appendChild(row);
+    });
+    updateVoteControls();
+  }
+
+  function resolveCourt() {
+    var aliveCount = state.players.filter(function (p) { return p.alive; }).length;
+    if (totalVotes() < aliveCount) {
+      toast(t('court.toastRemaining', { count: aliveCount - totalVotes() }));
+      return;
+    }
+    var cands = state.roundCandidates.map(findPlayer).filter(function (p) { return p && p.alive; });
+    var max = 0;
+    cands.forEach(function (p) { max = Math.max(max, state.votes[p.id] || 0); });
+    var leaders = cands.filter(function (p) { return (state.votes[p.id] || 0) === max; });
+    if (max === 0) {
+      state.courtSummary = t('court.noDecision');
+      logEvent('⚖️', t('court.logNoDecision', { round: state.round }));
+      finishCourt();
+      return;
+    }
+    if (leaders.length === 1) {
+      var out = leaders[0];
+      out.alive = false;
+      state.courtSummary = t('court.eliminated', { name: out.name, role: roleName(out.role) });
+      logEvent('⚖️', t('court.logEliminated', { round: state.round, name: out.name, role: roleName(out.role) }));
+      finishCourt(t('court.instantWinLastMafia'));
+      return;
+    }
+    if (state.voteRound === 1) {
+      state.voteRound = 2;
+      state.roundCandidates = leaders.map(function (p) { return p.id; });
+      state.votes = {};
+      logEvent('⚖️', t('court.logSplitSecondRound', { round: state.round }));
+      goTo('court', t('court.transitionSecondRoundTitle'), t('court.transitionSecondRoundSub'), ICONS.scales, 'var(--don)', renderCourt);
+      return;
+    }
+    state.courtSummary = t('court.tieAgain');
+    logEvent('⚖️', t('court.logTieAgain', { round: state.round }));
+    finishCourt();
+  }
+
+  function finishCourt(reason) {
+    state.votes = {};
+    var win = checkWin();
+    if (win) {
+      showFinal(win, reason || t('court.instantWinReason'));
+      return;
+    }
+    state.phase = 'court-result';
+    state.seatsAnimate = true;
+    goTo('console', t('console.transitionVerdictTitle'), t('console.transitionVerdictSub'), ICONS.scales, 'var(--don)', renderConsole);
+  }
+
+  function nextNight() {
+    state.round++;
+    state.phase = 'night';
+    state.nightQueue = buildNightQueue();
+    state.nightStepIndex = 0;
+    state.selection = null;
+    state.nightTargets = { mafia: null, sheriff: null, doctor: null };
+    state.votes = {};
+    state.voteRound = 1;
+    state.roundCandidates = [];
+    state.seatsAnimate = true;
+    resetTimer();
+    goTo('console', t('console.transitionNightTitle', { round: state.round }), t('console.transitionNightSub'), ICONS.moon, 'var(--sheriff)', renderConsole);
+  }
+
+  function startGame() {
+    state.round = 1;
+    state.phase = 'night';
+    state.nightQueue = buildNightQueue();
+    state.nightStepIndex = 0;
+    state.selection = null;
+    state.nightTargets = { mafia: null, sheriff: null, doctor: null };
+    state.lastDocTarget = null;
+    state.docSelfUsed = false;
+    state.rolesVisible = true;
+    state.votes = {};
+    state.voteRound = 1;
+    state.roundCandidates = [];
+    state.log = [{ icon: '🃏', text: t('console.gameStartLog') }];
+    state.seatsAnimate = true;
+    resetTimer();
+    goTo('console', t('console.transitionNightTitle', { round: 1 }), t('console.transitionNightSub'), ICONS.moon, 'var(--sheriff)', renderConsole);
+  }
+
+  function showFinal(winner, reason) {
+    stopTimerInterval();
+    timerRunning = false;
+    state.finalWinner = winner;
+
+    var icon = $('result-icon');
+    var card = $('result-card');
+    card.className = 'result-card glass ' + winner;
+    icon.innerHTML = ICONS.trophy;
+    if (winner === 'mafia') {
+      $('result-title').textContent = t('modalResult.mafiaTitle');
+      $('result-text').textContent = t('modalResult.mafiaQuote');
+      $('result-reason').textContent = reason || t('modalResult.mafiaReasonDefault');
+    } else {
+      $('result-title').textContent = t('modalResult.cityTitle');
+      $('result-text').textContent = t('modalResult.cityQuote');
+      $('result-reason').textContent = reason || t('modalResult.cityReasonDefault');
+    }
+    openResultModal();
+  }
+
+  function renderFinal(winner) {
+    var banner = $('final-banner');
+    if (winner === 'mafia') {
+      banner.className = 'final-banner mafia';
+      banner.innerHTML = '<div class="final-title">' + t('final.mafiaWinTitle') + '</div><div class="final-sub">' + t('final.mafiaWinSub') + '</div>';
+    } else {
+      banner.className = 'final-banner city';
+      banner.innerHTML = '<div class="final-title">' + t('final.cityWinTitle') + '</div><div class="final-sub">' + t('final.cityWinSub') + '</div>';
+    }
+    var list = $('log-list');
+    list.innerHTML = '';
+    state.log.forEach(function (entry, i) {
+      var item = document.createElement('div');
+      item.className = 'log-item stagger';
+      item.style.setProperty('--i', i);
+      item.innerHTML = '<span class="log-icon">' + entry.icon + '</span><span>' + escapeHtml(entry.text) + '</span>';
+      list.appendChild(item);
+    });
+  }
+
+  function addPlayer() {
+    var input = $('player-input');
+    var name = input.value.trim();
+    if (!name) { toast(t('players.toastEmptyName')); return; }
+    if (state.players.length >= 12) { toast(t('players.toastMaxPlayers')); return; }
+    var lower = name.toLowerCase();
+    var duplicate = state.players.some(function (p) { return p.name.toLowerCase() === lower; });
+    if (duplicate) {
+      toast(t('players.toastDuplicate', { name: name, example: name + ' ' + t('players.exampleSuffix') }));
+      return;
+    }
+    state.players.push({ id: state.nextId++, name: name, role: null, alive: true, onTrial: false });
+    input.value = '';
+    savePlayers();
+    appendPlayerChip(state.players[state.players.length - 1]);
+    input.focus();
+  }
+
+  function removePlayer(id) {
+    state.players = state.players.filter(function (p) { return p.id !== id; });
+    savePlayers();
+    removePlayerChip(id);
+  }
+
+  function primaryAction() {
+    if (state.phase === 'night') {
+      if (currentNightStep() === 'resolve') resolveMorning();
+      else confirmNightStep();
+    } else if (state.phase === 'day') {
+      state.voteRound = 1;
+      state.roundCandidates = state.players.filter(function (p) { return p.alive; }).map(function (p) { return p.id; });
+      state.votes = {};
+      goTo('court', t('court.transitionVoteTitle'), t('court.transitionVoteSub'), ICONS.scales, 'var(--don)', function () { renderCourt(true); });
+    } else {
+      nextNight();
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    if (el.tagName === 'BUTTON' && el.disabled) return;
+    var action = el.getAttribute('data-action');
+    var id = el.getAttribute('data-id') ? Number(el.getAttribute('data-id')) : null;
+    switch (action) {
+      case 'goto-players':
+        goTo('players', t('players.transitionTitle'), t('players.transitionSub'), ICONS.users, 'var(--civ)', function () { renderPlayers(true); });
+        break;
+      case 'goto-rules':
+        goTo('rules', t('rules.title'), t('rules.transitionSub'), ICONS.cards, 'var(--don)');
+        break;
+      case 'back-lobby':
+        resetGameState();
+        goTo('lobby', t('meta.pageTitle'), t('lobby.readyForNewGame'), KEYHOLE, 'var(--mafia)');
+        break;
+      case 'global-nav': {
+        if (transitionActive) break;
+        if (el.getAttribute('data-mode') === 'abort') {
+          openAbortModal();
+        } else if (state.screen === 'deck') {
+          goTo('players', t('players.transitionTitle'), t('players.transitionSub'), ICONS.users, 'var(--civ)', function () { renderPlayers(true); });
+        } else {
+          resetGameState();
+          goTo('lobby', t('meta.pageTitle'), t('lobby.readyForNewGame'), KEYHOLE, 'var(--mafia)');
+        }
+        break;
+      }
+      case 'abort-confirm':
+        closeAbortModal();
+        resetGameState();
+        goTo('lobby', t('meta.pageTitle'), t('lobby.aborted'), KEYHOLE, 'var(--mafia)');
+        break;
+      case 'abort-cancel':
+        closeAbortModal();
+        break;
+      case 'show-chronicle':
+        closeResultModal();
+        renderFinal(state.finalWinner || checkWin() || 'city');
+        goTo('final', t('final.transitionTitle'), t('final.transitionSub'), ICONS.trophy, state.finalWinner === 'mafia' ? 'var(--mafia)' : 'var(--sheriff)');
+        break;
+      case 'add-player': addPlayer(); break;
+      case 'remove-player': removePlayer(id); break;
+      case 'goto-deck':
+        if (state.players.length < 4) { toast(t('players.toastMinPlayers')); break; }
+        autoBalance();
+        goTo('deck', t('deck.transitionTitle2'), t('deck.transitionSubBalanced'), ICONS.cards, 'var(--sheriff)', function () { renderDeck(true); });
+        break;
+      case 'deck-inc': changeDeck(el.getAttribute('data-role'), 1); break;
+      case 'deck-dec': changeDeck(el.getAttribute('data-role'), -1); break;
+      case 'start-deal':
+        assignRoles();
+        state.dealIndex = 0;
+        state.dealState = 'back';
+        goTo('deal', t('deal.transitionTitleStart'), t('deal.transitionSubStart'), ICONS.flip, 'var(--mafia)', renderDeal);
+        break;
+      case 'deal-redeal':
+        assignRoles();
+        state.dealIndex = 0;
+        state.dealState = 'back';
+        renderDeal();
+        toast(t('deal.redealToast'));
+        break;
+      case 'toggle-roles': state.rolesVisible = !state.rolesVisible; renderConsole(); break;
+      case 'seat-tap': seatTap(id); break;
+      case 'primary-action': primaryAction(); break;
+      case 'timer-toggle': toggleTimer(); break;
+      case 'vote-inc': {
+        var aliveCount = state.players.filter(function (p) { return p.alive; }).length;
+        if (totalVotes() >= aliveCount) { toast(t('court.toastAllVotesUsed')); break; }
+        state.votes[id] = (state.votes[id] || 0) + 1;
+        renderCourt(false);
+        break;
+      }
+      case 'vote-dec': state.votes[id] = Math.max(0, (state.votes[id] || 0) - 1); renderCourt(false); break;
+      case 'resolve-court': resolveCourt(); break;
+      case 'rematch':
+        maybeShowInterstitial(function () {
+          state.players.forEach(function (p) { p.role = null; p.alive = true; p.onTrial = false; });
+          autoBalance();
+          goTo('deck', t('deck.transitionTitle2'), t('deck.transitionSubRematch'), ICONS.cards, 'var(--sheriff)', function () { renderDeck(true); });
+        });
+        break;
+      case 'go-lobby':
+        maybeShowInterstitial(function () {
+          resetGameState();
+          goTo('lobby', t('meta.pageTitle'), t('lobby.readyForNewGame'), KEYHOLE, 'var(--mafia)');
+        });
+        break;
+      case 'lang-open': openLangModal(); break;
+      case 'lang-close': closeLangModal(); break;
+      case 'lang-select': selectLanguage(el.getAttribute('data-code')); break;
+      case 'watch-ad':
+        if (getAdFreeUntil() > Date.now()) break;
+        openAdModal();
+        break;
+      case 'logo-tap': handleLogoTap(); break;
+      case 'dev-close': closeDevModal(); break;
+      case 'dev-test-rewarded':
+        closeDevModal();
+        setTimeout(function () { openAdModal(true); }, 240);
+        break;
+      case 'dev-test-interstitial':
+        closeDevModal();
+        setTimeout(function () { playInterstitial(function () {}, true); }, 240);
+        break;
+      case 'dev-sdk-select': setAdSdk(el.getAttribute('data-sdk')); break;
+    }
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (state.screen !== 'deal' || transitionActive) return;
+    if (state.dealState !== 'back') return;
+    var front = e.target.closest('.deal-front');
+    if (!front) return;
+    e.preventDefault();
+    state.dealState = 'revealed';
+    dealRevealedAt = Date.now();
+    $('deal-flip').classList.add('flipped');
+  });
+
+  function releaseDeal() {
+    if (state.screen !== 'deal' || state.dealState !== 'revealed' || dealReleaseTimer) return;
+    var remaining = Math.max(0, 1000 - (Date.now() - dealRevealedAt));
+    dealReleaseTimer = setTimeout(closeDeal, remaining);
+  }
+
+  function closeDeal() {
+    dealReleaseTimer = null;
+    if (state.screen !== 'deal' || state.dealState !== 'revealed') return;
+    state.dealState = 'closing';
+    $('deal-flip').classList.remove('flipped');
+    setTimeout(function () {
+      if (state.dealIndex + 1 >= state.players.length) { startGame(); return; }
+      state.dealIndex++;
+      state.dealState = 'back';
+      var next = state.players[state.dealIndex];
+      goTo('deal', t('deal.transitionTitleNext'), t('deal.transitionSubNext', { name: next.name }), ICONS.flip, 'var(--mafia)', renderDeal, 1000);
+    }, 820);
+  }
+  document.addEventListener('pointerup', releaseDeal);
+  document.addEventListener('pointercancel', releaseDeal);
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('abort-modal').hidden) closeAbortModal();
+    if (e.key === 'Escape' && !$('dev-modal').hidden) closeDevModal();
+  });
+
+  $('player-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addPlayer(); }
+  });
+
+  $('dev-region-input').addEventListener('change', function (e) {
+    try { localStorage.setItem(AD_REGION_KEY, e.target.value.trim()); } catch (err) {}
+  });
+
+  function revealApp() {
+    var veil = $('boot-veil');
+    var app = $('app');
+    var elapsed = Date.now() - BOOT_START;
+    var wait = Math.max(0, 500 - elapsed);
+    setTimeout(function () {
+      if (app) app.classList.add('app-ready');
+      if (veil) {
+        veil.classList.add('boot-veil-hide');
+        setTimeout(function () { veil.hidden = true; }, 560);
+      }
+    }, wait);
+  }
+
+  function boot() {
+    var saved = null;
+    try { saved = localStorage.getItem(LANG_STORAGE_KEY); } catch (err) {}
+    var initial = saved || 'ru';
+    loadLocale('ru').then(function () {
+      if (initial === 'ru') { currentLang = 'ru'; return; }
+      return loadLocale(initial).then(function () { currentLang = initial; }).catch(function () { currentLang = 'ru'; });
+    }).then(function () {
+      updateLangSwitchUI();
+      applyI18n();
+      loadPlayers();
+      renderLobby();
+      updateTimerUI();
+      updateGlobalNav();
+    }).catch(function () {
+      loadPlayers();
+      renderLobby();
+      updateTimerUI();
+    }).then(revealApp);
+    initNativeAds();
+  }
+  var BOOT_START = Date.now();
+  boot();
+  setInterval(function () {
+    if (state.screen === 'lobby') updateAdButtonUI();
+  }, 30000);
+})();
+</script>
+</body>
+</html>
