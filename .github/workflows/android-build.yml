@@ -49,8 +49,45 @@ jobs:
       - name: Install required Android SDK packages
         run: |
           set -eu
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+
+          find_sdkmanager() {
+            command -v sdkmanager && return 0
+            for candidate in "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager; do
+              if [ -x "$candidate" ]; then
+                echo "$candidate"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          SDKMANAGER="$(find_sdkmanager || true)"
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "No sdkmanager found under $SDK_ROOT, bootstrapping cmdline-tools..."
+            TMP_ZIP="$RUNNER_TEMP/cmdline-tools.zip"
+            curl -fsSL -o "$TMP_ZIP" "https://dl.google.com/android/repo/commandlinetools-linux-11076708_latest.zip"
+            rm -rf "$SDK_ROOT/cmdline-tools/bootstrap"
+            mkdir -p "$SDK_ROOT/cmdline-tools/bootstrap"
+            unzip -q "$TMP_ZIP" -d "$SDK_ROOT/cmdline-tools/bootstrap"
+            mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/bootstrap/cmdline-tools/"* "$SDK_ROOT/cmdline-tools/latest/"
+            rm -rf "$SDK_ROOT/cmdline-tools/bootstrap"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "sdkmanager still not available at $SDKMANAGER" >&2
+            exit 1
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Install web dependencies and sync Capacitor
         run: |
